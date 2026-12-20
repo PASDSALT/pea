@@ -56,7 +56,7 @@ Add `:pea` to your `mix.exs` dependencies:
 ```elixir
 def deps do
   [
-    {:pea, github: "PASDSALT/pea", tag: "v0.1.0"}
+    {:pea, "~> 0.1.1"}
   ]
 end
 ```
