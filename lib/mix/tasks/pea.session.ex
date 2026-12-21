@@ -14,7 +14,7 @@ defmodule Mix.Tasks.Pea.Session do
   provider's own tool-call ids, thinking signatures, and usage. This task answers
   every tool call itself with a fixed sentence. Tool-call ids are real, so a test reading the fixture compares positions and names, not ids.
 
-  With Splash running locally and authentication disabled:
+  A local Messages server (such as Splash) needs no credentials by default:
 
       mix pea.session --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
       mix pea.session --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M --thinking

@@ -1,4 +1,4 @@
-defmodule Pea.API.LlamaCpp.FixturesTest do
+defmodule Pea.API.LocalMessages.FixturesTest do
   use ExUnit.Case, async: true
 
   # Synthetic content follows llama-server b10330 framing, fragmentation,
@@ -81,7 +81,7 @@ defmodule Pea.API.LlamaCpp.FixturesTest do
     test "the body ends with its terminating blank line, so nothing is left to flush" do
       # Worth pinning because the flush path is exercised elsewhere by a deliberately
       # truncated body. If these captures ever end mid-event, the byte-at-a-time replay
-      # in Pea.API.LlamaCppTest starts depending on flush/1 by accident rather than
+      # in Pea.API.LocalMessagesTest starts depending on flush/1 by accident rather than
       # on purpose, and the flush test stops being the only thing that tests it.
       for path <- @all do
         assert String.ends_with?(read(path), "\n\n")
@@ -386,7 +386,7 @@ defmodule Pea.API.LlamaCpp.FixturesTest do
   describe "the error capture" do
     test "a bad api key is an authentication_error, and `code` is a NUMBER" do
       # The one field a reader coming from Anthropic would guess wrong, and the reason
-      # LlamaCpp.Errors is its own module rather than an alias.
+      # LocalMessages.Errors is its own module rather than an alias.
       body = read("test/fixtures/llama_cpp_error_401_invalid_key.json") |> JSON.decode!()
 
       assert body["error"]["message"] == "Invalid API Key"

@@ -205,6 +205,8 @@ defmodule Pea.Core.RecoveryReviewTest do
   end
 
   defp state(opts \\ []) do
-    State.new(Keyword.merge([session_id: "s1", model: Model.new(Pea.API.LlamaCpp, "test")], opts))
+    State.new(
+      Keyword.merge([session_id: "s1", model: Model.new(Pea.API.LocalMessages, "test")], opts)
+    )
   end
 end

@@ -50,7 +50,8 @@ defmodule Pea.API do
   ## Providers
 
   A provider is any module implementing `Pea.API.Provider`. `Pea.API.LocalMessages`
-  streams from Splash, llama.cpp, and compatible Anthropic Messages servers.
+  ships with Pea and streams from Splash, `llama-server`, or another server
+  supporting the Anthropic Messages API.
 
   ## Errors
 

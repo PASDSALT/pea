@@ -176,7 +176,7 @@ defmodule Pea.Core.ReplayTest do
 
       assert {effects, _state} =
                Replay.run(ordered,
-                 model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+                 model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
                )
 
       assert trace(effects) == [
@@ -239,7 +239,7 @@ defmodule Pea.Core.ReplayTest do
 
       assert {effects, _state} =
                Replay.run(logged,
-                 model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+                 model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
                )
 
       assert [called | _rest] = for({:call_model, _context, model} <- effects, do: model)
@@ -603,13 +603,13 @@ defmodule Pea.Core.ReplayTest do
   #
   # The recorded model *id* is what the struct carries, and it is read back out of the
   # log so a fixture is replayed against the model that answered it. The provider
-  # module is `Pea.API.LlamaCpp` whatever the log says, because a replay answers
+  # module is `Pea.API.LocalMessages` whatever the log says, because a replay answers
   # `:call_model` from the log and never calls the provider — the module is an atom on
   # a struct here, not a service anything reaches.
   defp recorded_model(logged) do
     Enum.find_value(logged, fn
       %Entry.AssistantMessage{message: message} ->
-        Pea.Model.new(Pea.API.LlamaCpp, message.model)
+        Pea.Model.new(Pea.API.LocalMessages, message.model)
 
       _entry ->
         nil

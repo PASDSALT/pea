@@ -20,16 +20,6 @@ if config_env() != :test do
     _ ->
       :ok
   end
-
-  config :pea, Pea.API.LlamaCpp, base_url: System.get_env("PEA_LLAMA_BASE_URL")
-
-  case System.get_env("LLAMA_API_KEY") do
-    key when is_binary(key) and key != "" ->
-      config :pea, Pea.API.LlamaCpp, credentials: %Pea.API.LlamaCpp.Credentials{token: key}
-
-    _ ->
-      :ok
-  end
 end
 
 # No PEA_DEFAULT_PROVIDER or PEA_DEFAULT_MODEL. Naming a provider in an

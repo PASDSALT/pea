@@ -61,7 +61,7 @@ defmodule Pea.Runtime.EnvTest do
   end
 
   test "a driver that can't start fails the session start", %{root: root} do
-    model = Pea.Model.new(Pea.API.LlamaCpp, "nobody", base_url: "http://127.0.0.1:9")
+    model = Pea.Model.new(Pea.API.LocalMessages, "nobody", base_url: "http://127.0.0.1:9")
 
     assert Pea.start_session(
              model: model,

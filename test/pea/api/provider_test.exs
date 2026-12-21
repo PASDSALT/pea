@@ -26,7 +26,7 @@ defmodule Pea.API.ProviderTest do
   # list of providers: a `t:Pea.Model.t/0` carries the module it was built by, so
   # routing needs no registry and a caller's own provider is passed the same way
   # these are. The drift test below is what keeps this list honest.
-  @built_ins [Pea.API.LocalMessages, Pea.API.LlamaCpp]
+  @built_ins [Pea.API.LocalMessages]
 
   # Every required callback the behaviour declares, with its arity. Written out
   # rather than read from behaviour_info/1 so that removing a callback from the
@@ -47,8 +47,7 @@ defmodule Pea.API.ProviderTest do
   # log written yesterday means. The fixtures under test/fixtures already hold
   # exactly these.
   @provenance %{
-    Pea.API.LocalMessages => "local_messages",
-    Pea.API.LlamaCpp => "llama_cpp"
+    Pea.API.LocalMessages => "local_messages"
   }
 
   # Every streaming capture in test/fixtures, paired with the provider it was taken
@@ -56,9 +55,9 @@ defmodule Pea.API.ProviderTest do
   # capture added later is covered without anyone remembering to come back — the
   # "accounted for" test below is what makes forgetting impossible.
   @captures %{
-    "llama_cpp_messages_haiku.sse" => Pea.API.LlamaCpp,
-    "llama_cpp_messages_haiku_tools.sse" => Pea.API.LlamaCpp,
-    "llama_cpp_messages_haiku_thinking.sse" => Pea.API.LlamaCpp
+    "llama_cpp_messages_haiku.sse" => Pea.API.LocalMessages,
+    "llama_cpp_messages_haiku_tools.sse" => Pea.API.LocalMessages,
+    "llama_cpp_messages_haiku_thinking.sse" => Pea.API.LocalMessages
   }
 
   describe "name/0" do

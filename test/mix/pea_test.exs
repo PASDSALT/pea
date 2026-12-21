@@ -11,16 +11,15 @@ defmodule Mix.PeaTest do
   describe "provider!/1" do
     test "camelizes a bare name under Pea.API" do
       # No table: the module name is the persisted name camelized, which is what
-      # makes `llama_cpp` reach `LlamaCpp` — and `acme` reach `Pea.API.Acme`
+      # makes `local_messages` reach `LocalMessages` — and `acme` reach `Pea.API.Acme`
       # once the package that defines it is on the code path.
       assert Mix.Pea.provider!("local_messages") == Pea.API.LocalMessages
-      assert Mix.Pea.provider!("llama_cpp") == Pea.API.LlamaCpp
     end
 
     test "takes a dotted name as the module itself" do
       # How a provider from outside this build is named — nothing here has to have
       # heard of it.
-      assert Mix.Pea.provider!("Pea.API.LlamaCpp") == Pea.API.LlamaCpp
+      assert Mix.Pea.provider!("Pea.API.LocalMessages") == Pea.API.LocalMessages
     end
 
     test "nil is a missing flag" do
@@ -30,9 +29,9 @@ defmodule Mix.PeaTest do
     end
 
     test "a name that is no module in this build says which module was looked for" do
-      error = assert_raise Mix.Error, fn -> Mix.Pea.provider!("llamacpp") end
+      error = assert_raise Mix.Error, fn -> Mix.Pea.provider!("localmessages") end
 
-      assert error.message =~ "no module Pea.API.Llamacpp"
+      assert error.message =~ "no module Pea.API.Localmessages"
 
       error = assert_raise Mix.Error, fn -> Mix.Pea.provider!("Nope.Provider") end
 

@@ -86,7 +86,7 @@ defmodule Pea.Runtime.TelemetryTest do
   # all answered, and it is here for how many waited.
   describe "a model call" do
     test "starts with the model, the provider and the attempt", %{ref: ref} do
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", credentials: :secret)
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", credentials: :secret)
 
       started_at = Telemetry.call_started("s1", model, 2)
 
@@ -96,7 +96,7 @@ defmodule Pea.Runtime.TelemetryTest do
       assert metadata == %{
                session_id: "s1",
                model: "qwen3-8b",
-               provider: Pea.API.LlamaCpp,
+               provider: Pea.API.LocalMessages,
                attempt: 2
              }
 
@@ -104,7 +104,7 @@ defmodule Pea.Runtime.TelemetryTest do
     end
 
     test "stops with the duration and how the message ended", %{ref: ref} do
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       error = Pea.Error.new(:timeout, message: "no content for 100ms")
       message = %{Pea.Message.assistant([], []) | stop_reason: :error, error: error}
 
@@ -117,7 +117,7 @@ defmodule Pea.Runtime.TelemetryTest do
       assert metadata == %{
                session_id: "s1",
                model: "qwen3-8b",
-               provider: Pea.API.LlamaCpp,
+               provider: Pea.API.LocalMessages,
                attempt: 1,
                stop_reason: :error,
                error: error

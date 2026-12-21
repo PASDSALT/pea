@@ -28,7 +28,7 @@ defmodule Pea.Compactor.SummaryTest do
 
   # The alias the capture was recorded against, so a summarising call names the model
   # its replayed bytes came back from. `model/2` below addresses it to a loopback server.
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
 
   # The window the strategy is configured with, as the session would hand it over.
   @opts [context_window: 200_000]
@@ -332,7 +332,7 @@ defmodule Pea.Compactor.SummaryTest do
       {:ok, cheap} = LoopbackServer.start(body: SSE.text_response("they met, cheaply"))
 
       opts = [
-        model: Pea.Model.new(Pea.API.LlamaCpp, "cheap-alias", base_url: cheap.base_url)
+        model: Pea.Model.new(Pea.API.LocalMessages, "cheap-alias", base_url: cheap.base_url)
       ]
 
       assert {:ok, message, _usage} = Summary.compact(exchanges(3), model(session), opts)
@@ -406,7 +406,7 @@ defmodule Pea.Compactor.SummaryTest do
       {:ok, server} = LoopbackServer.start(body: SSE.text_response("they met"))
 
       summarizer =
-        Pea.Model.new(Pea.API.LlamaCpp, "cheap-alias",
+        Pea.Model.new(Pea.API.LocalMessages, "cheap-alias",
           base_url: server.base_url,
           max_tokens: 500,
           extra_body: %{"output_config" => %{"effort" => "low"}}

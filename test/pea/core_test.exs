@@ -928,7 +928,10 @@ defmodule Pea.CoreTest do
     opts = Keyword.update(opts, :entries, [], &with_seqs/1)
 
     State.new(
-      Keyword.merge([session_id: "s1", model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")], opts)
+      Keyword.merge(
+        [session_id: "s1", model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")],
+        opts
+      )
     )
   end
 
@@ -943,7 +946,7 @@ defmodule Pea.CoreTest do
       Keyword.merge(
         [
           compactor: {Summary, context_window: @window},
-          model: Pea.Model.new(Pea.API.LlamaCpp, "pea-small")
+          model: Pea.Model.new(Pea.API.LocalMessages, "pea-small")
         ],
         opts
       )

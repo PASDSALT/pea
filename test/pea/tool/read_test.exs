@@ -252,7 +252,7 @@ defmodule Pea.Tool.ReadTest do
 
     test "an image is refused when the session's model doesn't take images", %{root: root} do
       write!(root, "dot.png", png(3, 2))
-      model = Pea.Model.new(Pea.API.LlamaCpp, "m", input: [:text])
+      model = Pea.Model.new(Pea.API.LocalMessages, "m", input: [:text])
       context = Context.new(root: root, session_opts: [model: model])
 
       assert Read.execute(%{"path" => "dot.png"}, context) ==
@@ -262,7 +262,7 @@ defmodule Pea.Tool.ReadTest do
 
     test "an image is read when the session's model takes images", %{root: root} do
       write!(root, "dot.png", png(3, 2))
-      model = Pea.Model.new(Pea.API.LlamaCpp, "m")
+      model = Pea.Model.new(Pea.API.LocalMessages, "m")
       context = Context.new(root: root, session_opts: [model: model])
 
       assert {:ok, [_note, %Content.Image{}]} = Read.execute(%{"path" => "dot.png"}, context)

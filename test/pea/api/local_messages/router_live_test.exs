@@ -1,4 +1,4 @@
-defmodule Pea.API.LlamaCpp.RouterLiveTest do
+defmodule Pea.API.LocalMessages.RouterLiveTest do
   # Interpolated into the moduledoc *and* into what `setup_all` raises, so the
   # instructions a reader is given cannot drift from the ones the assertions assume.
   @invocation """
@@ -62,8 +62,8 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
   on it, so a machine whose `--models-dir` holds something else names it, and a
   child started from a preset with its own `ctx-size` states that.
 
-  An `--api-key` server is supported and wants the same value in `LLAMA_API_KEY`,
-  which `setup_all` says if it is missing.
+  An `--api-key` server is supported and wants the same value in
+  `PEA_LOCAL_MESSAGES_API_KEY`, which `setup_all` says if it is missing.
 
   ## What only a real server can assert
 
@@ -108,7 +108,7 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
 
   alias Pea.{Content, Message, Session}
   alias Pea.API.{Context, Event, ToolDecl}
-  alias Pea.API.LlamaCpp.Credentials
+  alias Pea.API.LocalMessages.Credentials
   alias Pea.Session.{Entry, Recorder}
 
   @receive_timeout 300_000
@@ -163,7 +163,7 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
         %{
           base_url: base_url,
           model:
-            Pea.Model.new(Pea.API.LlamaCpp, model_id(),
+            Pea.Model.new(Pea.API.LocalMessages, model_id(),
               base_url: base_url,
               credentials: credentials(),
               receive_timeout: @receive_timeout,
@@ -186,8 +186,8 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
             mix test --include llama_router
 
         Set PEA_LLAMA_ROUTER_BASE_URL to reach a server on another port. If it was
-        started with --api-key, put the same value in LLAMA_API_KEY — a 401 above is
-        a key this suite does not have.
+        started with --api-key, put the same value in PEA_LOCAL_MESSAGES_API_KEY — a
+        401 above is a key this suite does not have.
         """
     end
   end
@@ -206,7 +206,7 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
   # The key the server was started with, read off this shell by the suite itself: the
   # library reads no environment, and `config/runtime.exs` is guarded off in test.
   defp credentials do
-    case System.get_env("LLAMA_API_KEY") do
+    case System.get_env("PEA_LOCAL_MESSAGES_API_KEY") do
       key when is_binary(key) and key != "" -> %Credentials{token: key}
       _ -> %Credentials{token: nil}
     end
@@ -278,7 +278,7 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
       """
 
       assert Message.text(message) =~ ~r/pong/i
-      assert message.provider == "llama_cpp"
+      assert message.provider == "local_messages"
 
       # The canonical name, which is the id that was sent.
       assert message.model == ctx.model.id
@@ -303,12 +303,12 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
       assert deltas != [], "a real generation produced no text deltas"
       assert IO.iodata_to_binary(deltas) == Message.text(message)
 
-      assert message.provider == "llama_cpp"
+      assert message.provider == "local_messages"
       assert message.model == ctx.model.id
     end
 
     test "request_id is nil, because there is no header", ctx do
-      # `Pea.API.LlamaCpp.request_id/2` returns nil for every response — probed, a 200
+      # `Pea.API.LocalMessages.request_id/2` returns nil for every response — probed, a 200
       # from this endpoint carries no `request-id` or vendor equivalent.
       context = Context.new(messages: [Message.user("Reply with the single word: pong.")])
 
@@ -526,7 +526,7 @@ defmodule Pea.API.LlamaCpp.RouterLiveTest do
 
         assert error.provider_code == "authentication_error",
                "a 401 from an --api-key server must map like any other 401; the fix " <>
-                 "for a reader who sees this is to set LLAMA_API_KEY"
+                 "for a reader who sees this is to set PEA_LOCAL_MESSAGES_API_KEY"
 
         # The key must not appear anywhere in the error, detail included.
         refute inspect(error) =~ "not-the-key"

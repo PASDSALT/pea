@@ -11,9 +11,8 @@ config :pea,
   pool_timeout: 5_000
 
 # A provider's own keys live under its module, read by Pea.Config.provider/3. A
-# nil base_url keeps the provider default (port 8000 for Splash).
+# nil base_url keeps the provider default (http://127.0.0.1:8000 for LocalMessages).
 config :pea, Pea.API.LocalMessages, base_url: nil
-config :pea, Pea.API.LlamaCpp, base_url: nil
 
 # There is no default model key. Which model a call goes to is the `:model` option
 # it carries — `Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")` — because an id

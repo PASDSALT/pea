@@ -25,7 +25,7 @@ defmodule Pea.CompactorTest do
 
   # The session model every callback is handed. The doubles below read nothing off
   # it, which is what lets the contract be exercised with no provider at all.
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
 
   # Two windows for the same measured history of 5_000 tokens: one it is over, one
   # with plenty of room.

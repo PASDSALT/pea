@@ -33,10 +33,11 @@ model = Pea.Model.new(MyApp.API.Acme, "acme-chat")
 {:ok, session} = Pea.start_session(model: model)
 ```
 
-With authentication disabled, omit the credentials configuration entirely.
-`Pea.API.LocalMessages.Credentials.resolve/0` returns `{:ok, nil}` and Pea omits
-the `authorization` header. If you enable authentication in Splash, set
-`PEA_LOCAL_MESSAGES_API_KEY` to the same bearer token in the Pea process.
+A local Messages server running without authentication requires no credentials
+configuration: `Pea.API.LocalMessages.Credentials.resolve/0` returns `{:ok, nil}`
+(and a struct with `token: nil` also omits the `authorization` header). When
+your server requires a bearer token, configure it in `config/runtime.exs` as
+shown above or pass it directly on the model.
 
 ## Pass credentials to a single model
 

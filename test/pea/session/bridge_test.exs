@@ -26,7 +26,7 @@ defmodule Pea.Session.BridgeTest do
   alias Pea.Session
   alias Pea.Session.{Entry, Recorder}
 
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
 
   @read_tool ToolDecl.new("read", "Read a file", %{
                "type" => "object",

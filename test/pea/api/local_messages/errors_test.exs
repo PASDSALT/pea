@@ -1,4 +1,4 @@
-defmodule Pea.API.LlamaCpp.ErrorsTest do
+defmodule Pea.API.LocalMessages.ErrorsTest do
   @moduledoc """
   Every mapping here is backed by a body a real `llama-server` sent.
 
@@ -11,15 +11,15 @@ defmodule Pea.API.LlamaCpp.ErrorsTest do
   The two `invalid_request_error` bodies came off a different build — b1-0b1bad1 —
   because they are what a server says about the `model` field it routes on, and that
   needed a server with a directory of models behind it. See
-  `Pea.API.LlamaCpp.RouterLiveTest` for how it was started.
+  `Pea.API.LocalMessages.RouterLiveTest` for how it was started.
   """
 
   use ExUnit.Case, async: true
 
-  alias Pea.API.LlamaCpp
-  alias Pea.API.LlamaCpp.Errors
+  alias Pea.API.LocalMessages
+  alias Pea.API.LocalMessages.Errors
 
-  doctest Pea.API.LlamaCpp.Errors
+  doctest Pea.API.LocalMessages.Errors
 
   # Probed against llama-server b10330: the body, the type it maps to, and the
   # status. The `|`
@@ -75,11 +75,11 @@ defmodule Pea.API.LlamaCpp.ErrorsTest do
     end
   end
 
-  describe "as Pea.API.LlamaCpp.http_error/3 uses it" do
+  describe "as Pea.API.LocalMessages.http_error/3 uses it" do
     test "every probed body produces an error carrying the type, code and status" do
       for {body, expected, status} <- @probed do
         %{"error" => %{"type" => raw}} = JSON.decode!(body)
-        error = LlamaCpp.http_error(status, [], body)
+        error = LocalMessages.http_error(status, [], body)
 
         assert error.type == expected
         assert error.status == status
@@ -90,7 +90,7 @@ defmodule Pea.API.LlamaCpp.ErrorsTest do
 
     test "the message comes from the body, not from a template" do
       [{body, _type, status} | _rest] = @probed
-      error = LlamaCpp.http_error(status, [], body)
+      error = LocalMessages.http_error(status, [], body)
 
       assert error.message == "Invalid API Key"
     end
@@ -100,22 +100,22 @@ defmodule Pea.API.LlamaCpp.ErrorsTest do
       # carrying an error body gets reported as an HTTP failure, so the response line
       # wins — here they are deliberately made to disagree.
       body = ~s({"error":{"message":"nope","type":"server_error","code":500}})
-      error = LlamaCpp.http_error(418, [], body)
+      error = LocalMessages.http_error(418, [], body)
 
       assert error.status == 418
     end
 
     test "a body that is not JSON falls back to the status" do
-      error = LlamaCpp.http_error(401, [], "<html>gateway</html>")
+      error = LocalMessages.http_error(401, [], "<html>gateway</html>")
 
       assert error.type == :http
       assert error.provider_code == nil
-      assert error.message == "llama_cpp returned HTTP 401"
+      assert error.message == "local_messages returned HTTP 401"
     end
 
     test "the committed 401 fixture maps the same way as the inline one" do
       body = File.read!("test/fixtures/llama_cpp_error_401_invalid_key.json")
-      error = LlamaCpp.http_error(401, [], body)
+      error = LocalMessages.http_error(401, [], body)
 
       assert error.type == :http
       assert error.provider_code == "authentication_error"

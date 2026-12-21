@@ -49,9 +49,10 @@ defmodule Pea.API.RequestTest do
   @haiku_input 23
   @haiku_output 31
 
-  # A provider that refuses pre-flight. `Pea.API.LlamaCpp` cannot: an empty
-  # environment is its ordinary case. Everything but `credentials/1` is llama.cpp's,
-  # so what this pins is the request path's handling of the refusal and nothing else.
+  # A provider that refuses pre-flight. `Pea.API.LocalMessages` cannot: an empty
+  # environment is its ordinary case. Everything but `credentials/1` is delegated to
+  # `Pea.API.LocalMessages`, so what this pins is the request path's handling of the
+  # refusal and nothing else.
   defmodule Refusing do
     @behaviour Pea.API.Provider
 
@@ -64,19 +65,19 @@ defmodule Pea.API.RequestTest do
     end
 
     @impl true
-    defdelegate request(context, model, credentials), to: Pea.API.LlamaCpp
+    defdelegate request(context, model, credentials), to: Pea.API.LocalMessages
 
     @impl true
-    defdelegate decoder(model), to: Pea.API.LlamaCpp
+    defdelegate decoder(model), to: Pea.API.LocalMessages
 
     @impl true
-    defdelegate translator(model), to: Pea.API.LlamaCpp
+    defdelegate translator(model), to: Pea.API.LocalMessages
 
     @impl true
-    defdelegate request_id(model, headers), to: Pea.API.LlamaCpp
+    defdelegate request_id(model, headers), to: Pea.API.LocalMessages
 
     @impl true
-    defdelegate http_error(status, headers, body), to: Pea.API.LlamaCpp
+    defdelegate http_error(status, headers, body), to: Pea.API.LocalMessages
   end
 
   setup do
@@ -86,7 +87,7 @@ defmodule Pea.API.RequestTest do
   defp start_stream(context, server, opts \\ []) do
     Pea.API.stream(
       context,
-      Model.new(Pea.API.LlamaCpp, @model, [base_url: server.base_url] ++ opts)
+      Model.new(Pea.API.LocalMessages, @model, [base_url: server.base_url] ++ opts)
     )
   end
 
@@ -329,7 +330,7 @@ defmodule Pea.API.RequestTest do
       {:ok, server} = LoopbackServer.start(script: script)
 
       model =
-        Model.new(Pea.API.LlamaCpp, @model,
+        Model.new(Pea.API.LocalMessages, @model,
           base_url: server.base_url,
           request_id_header: "x-request-id"
         )

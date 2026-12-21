@@ -28,7 +28,7 @@ defmodule Pea.Compactor.SpillToFileTest do
 
   # The session model the callback is handed. Its options are empty: no credentials
   # and no `:base_url`, so a strategy that called it would fail here.
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
 
   # The window the strategy is configured with, as the session would hand it over.
   @opts [context_window: 200_000]

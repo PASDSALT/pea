@@ -1,18 +1,18 @@
-defmodule Pea.API.LlamaCpp.CredentialsTest do
+defmodule Pea.API.LocalMessages.CredentialsTest do
   @moduledoc """
-  The only credentials module in Pea where no credentials is a success.
+  The credentials module in Pea where no credentials is a success.
 
   An `{:error, :missing_credentials}` sneaking back in would make Pea refuse to talk
-  to a correctly configured `llama-server`. The resolver's branches are asserted in
-  `Pea.API.CredentialsTest`. What is here is this module's own: the polarity and
-  what `inspect/1` shows.
+  to a correctly configured local Messages server. The resolver's branches are
+  asserted in `Pea.API.CredentialsTest`. What is here is this module's own: the
+  polarity and what `inspect/1` shows.
   """
 
   use ExUnit.Case, async: true
 
-  alias Pea.API.LlamaCpp.Credentials
+  alias Pea.API.LocalMessages.Credentials
 
-  doctest Pea.API.LlamaCpp.Credentials
+  doctest Pea.API.LocalMessages.Credentials
 
   describe "resolve/0" do
     test "no credentials in config is an empty struct, not an error" do
@@ -27,7 +27,7 @@ defmodule Pea.API.LlamaCpp.CredentialsTest do
       # field, not by printing the struct.
       credentials = %Credentials{token: "k-secret"}
 
-      assert inspect(credentials) == "#Pea.API.LlamaCpp.Credentials<...>"
+      assert inspect(credentials) == "#Pea.API.LocalMessages.Credentials<...>"
       refute inspect(credentials, limit: :infinity) =~ "k-secret"
     end
   end

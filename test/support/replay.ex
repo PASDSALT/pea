@@ -78,7 +78,7 @@ defmodule Pea.Test.Replay do
 
   # A model for the replays that are not about one. Pea has no configured default,
   # so the stand-in lives with the module that needs it rather than in the library.
-  @default_model Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+  @default_model Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
 
   @doc """
   The model a replay uses when the caller names none.

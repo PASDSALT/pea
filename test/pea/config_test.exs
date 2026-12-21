@@ -8,11 +8,11 @@ defmodule Pea.ConfigTest do
     # that sized the pool here would size it for every test at once.
     assert Pea.Config.http_pools() == %{}
     assert Pea.Config.pool_timeout() == 5_000
-    # nil rather than llama-server's default: the default lives in
-    # `Pea.API.LlamaCpp`, and a value here would redirect every call that
+    # nil rather than LocalMessages's default: the default lives in
+    # `Pea.API.LocalMessages`, and a value here would redirect every call that
     # passes no `:base_url` of its own for the whole suite.
-    assert Pea.Config.provider(Pea.API.LlamaCpp, :base_url) == nil
-    assert Pea.Config.provider(Pea.API.LlamaCpp, :missing, :default) == :default
+    assert Pea.Config.provider(Pea.API.LocalMessages, :base_url) == nil
+    assert Pea.Config.provider(Pea.API.LocalMessages, :missing, :default) == :default
     assert Pea.Config.receive_timeout() == 1_000
     assert Pea.Config.default_storage_ttl() == :timer.hours(1)
   end

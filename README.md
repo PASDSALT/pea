@@ -2,7 +2,7 @@
 
 **Pea** (Pat's Elixir Agent) is a modular LLM agent harness written in Elixir. It runs multi-turn AI agent sessions as supervised Erlang/OTP state machines—streaming responses from a model, validating and executing tool calls, managing long-running background tasks and subagents, compacting long histories, persisting append-only conversation logs, and recovering cleanly from crashes.
 
-Pea is built around local-first defaults and explicit Elixir behaviours so you can swap any piece—model providers, tools, execution environments, storage backends, compaction strategies, or codemode script runtimes—without rewriting the agent loop. The built-in `Pea.API.LocalMessages` provider streams from [Splash](https://github.com/incoai/splash), llama.cpp, or another server that supports the Anthropic Messages API. Splash runs locally without an API key by default.
+Pea is built around local-first defaults and explicit Elixir behaviours so you can swap any piece—model providers, tools, execution environments, storage backends, compaction strategies, or codemode script runtimes—without rewriting the agent loop. Out of the box, its `Pea.API.LocalMessages` provider connects to a local server supporting the Anthropic Messages API—such as [Splash](https://github.com/incoai/splash) or `llama-server`—with no API keys required.
 
 > **Note:** Pea is an embeddable Elixir library (the agent core and OTP runtime), not a standalone CLI, terminal UI, or chat app—though it is designed to power any of those. Out of the box it ships with a local Messages provider, unisolated host execution, file, shell, task, and subagent tools, and in-memory or JSONL storage; cloud model providers, isolated sandbox environments (containers or Linux namespaces), database storage adapters, and JavaScript codemode runtimes plug in through Pea's behaviours.
 
@@ -56,27 +56,23 @@ Add `:pea` to your `mix.exs` dependencies:
 ```elixir
 def deps do
   [
-    {:pea, "~> 0.1.1"}
+    {:pea, "~> 0.2.0"}
   ]
 end
 ```
 
-The examples below use `Pea.API.LocalMessages` from this checkout. With Pea 0.1.1 from Hex,
-use `Pea.API.LlamaCpp` and pass `base_url: "http://127.0.0.1:8000"` for Splash.
-
 ### Quickstart with Splash
 
-On a supported Apple silicon Mac, follow the [Splash quickstart](https://github.com/incoai/splash#quick-start)
-to install Splash and start a model in one terminal.
+On Apple silicon Macs, install [Splash](https://github.com/incoai/splash#quick-start) and start a model in one terminal:
 
 ```sh
 brew install incoai/tap/splash
 splash serve --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
 ```
 
-Wait for `Ready` and leave the server running. The first run downloads the model.
-`Pea.API.LocalMessages` connects to `http://127.0.0.1:8000` by default.
-If you choose a different model, use its exact ID in `Pea.Model.new/3` below.
+Wait for `Ready` and leave the server running (the first run downloads the model).
+`Pea.API.LocalMessages` connects to `http://127.0.0.1:8000` by default; if you serve a
+different model, pass its exact ID to `Pea.Model.new/3` below.
 
 Then start a `GenServer` that owns a session and streams text deltas as they arrive:
 
@@ -116,31 +112,27 @@ model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
 
 For a step-by-step walkthrough that adds file tools, builds a custom directory-listing tool, runs multi-turn conversations, and inspects the stored session log, follow the [Build a code-reading agent](guides/getting-started/build-a-code-reading-agent.md) tutorial.
 
-### Use llama.cpp or another Messages server
+### Using llama.cpp or another Messages server
 
-Pea sends `POST /v1/messages` with `stream: true` and reads server-sent events.
-A server that only offers OpenAI Chat Completions needs a different provider.
-For agents that call tools, check that the model and server support streamed tool calls.
+`Pea.API.LocalMessages` works with any server that supports streaming `POST /v1/messages`
+(Anthropic Messages SSE)—including `llama-server`. Servers that only expose OpenAI Chat
+Completions require a different provider, and tool-using agents require a server and model
+that support streamed tool calls.
 
-For example, start llama.cpp with `llama-server --models-dir ~/models --jinja --port 8080`.
-Replace the model line in the quickstart with the ID your server exposes and its base URL.
-Pea adds `/v1/messages` for you.
+For example, start `llama-server` on port `8080`:
+
+```sh
+llama-server --models-dir ~/models --jinja --port 8080
+```
+
+Then pass `:base_url` (Pea appends `/v1/messages`) and the model ID your server exposes:
 
 ```elixir
 model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", base_url: "http://127.0.0.1:8080")
 ```
 
-[Ollama](https://docs.ollama.com/api/anthropic-compatibility) also offers streaming
-Messages. Use `base_url: "http://127.0.0.1:11434"` and an installed model ID.
-
-In this checkout, Mix tasks take `--provider local_messages` and read
-`PEA_LOCAL_MESSAGES_BASE_URL` and `PEA_LOCAL_MESSAGES_API_KEY` from the runtime config.
-In your own app, [configure the provider](guides/howtos/how-to-set-up-credentials.md)
-in `config/runtime.exs` or pass options on the model.
-
-Existing `Pea.API.LlamaCpp` and `--provider llama_cpp` calls keep port 8080,
-`PEA_LLAMA_BASE_URL`, `LLAMA_API_KEY`, and the `llama_cpp` log identifier.
-Switching to `LocalMessages` uses separate settings and records `local_messages` in new entries.
+You can also configure `:base_url` and optional bearer-token credentials globally in
+`config/runtime.exs`—see [How to set up credentials](guides/howtos/how-to-set-up-credentials.md).
 
 ### Run the test suite (no model server or API keys needed)
 
@@ -154,7 +146,7 @@ mix check
 
 - `mix test` runs the offline suite (unit, integration, replay, doctests, and property-based tests using synthetic fixtures and `Pea.API.LoopbackServer`), excluding the 12 live tests tagged `:llama_router`. No network access, local model server, or API keys are required.
 - `mix check` runs formatting (`format --check-formatted`), strict compilation (`compile --warnings-as-errors`), `credo --strict`, ExDoc (`docs --warnings-as-errors`), `mix test`, and Dialyzer.
-- To also run the live tests against a local `llama-server`, run `mix test --include llama_router` (see `test/pea/api/llama_cpp/router_live_test.exs` for the expected server flags).
+- To also run the live tests against a local `llama-server`, run `mix test --include llama_router` (see `test/pea/api/local_messages/router_live_test.exs` for the expected server flags).
 
 ## Guides
 

@@ -464,7 +464,7 @@ defmodule Pea.API.Messages.BodyTest do
   # claims that would break first if a local knob leaked into the shared body.
   describe "build_body/2 keeps to the protocol" do
     setup do
-      %{model: Model.new(Pea.API.LlamaCpp, "pea-probe-2")}
+      %{model: Model.new(Pea.API.LocalMessages, "pea-probe-2")}
     end
 
     test "invents nothing server-shaped on a plain request", %{model: model} do

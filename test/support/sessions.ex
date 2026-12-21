@@ -50,7 +50,7 @@ defmodule Pea.Test.Sessions do
   def haiku_model(opts \\ []) do
     {:ok, server} = LoopbackServer.start(Keyword.put_new(opts, :body, @haiku_body))
 
-    Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2", base_url: server.base_url)
+    Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2", base_url: server.base_url)
   end
 
   @doc "What `haiku_model/1`'s server answers with, as text."
@@ -67,7 +67,7 @@ defmodule Pea.Test.Sessions do
   """
   @spec idle_session(keyword()) :: {String.t(), pid()}
   def idle_session(opts \\ []) do
-    model = Pea.Model.new(Pea.API.LlamaCpp, "nobody", base_url: "http://127.0.0.1:9")
+    model = Pea.Model.new(Pea.API.LocalMessages, "nobody", base_url: "http://127.0.0.1:9")
     {:ok, session} = Pea.start_session(Keyword.put_new(opts, :model, model))
 
     ExUnit.Callbacks.on_exit(fn -> Pea.stop_session(session) end)

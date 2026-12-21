@@ -4,14 +4,18 @@ defmodule Pea.MixProject do
   def project do
     [
       app: :pea,
-      version: "0.1.1",
+      version: "0.2.0",
       description:
         "Build Elixir agents with streaming model responses, tool calls, subagents and persistent sessions.",
       source_url: "https://github.com/PASDSALT/pea",
       package: [
         licenses: ["MIT"],
-        links: %{"GitHub" => "https://github.com/PASDSALT/pea"},
-        files: ~w(lib mix.exs README.md LICENSE .formatter.exs guides priv/codemode/prelude.js)
+        links: %{
+          "GitHub" => "https://github.com/PASDSALT/pea",
+          "Changelog" => "https://github.com/PASDSALT/pea/blob/main/CHANGELOG.md"
+        },
+        files:
+          ~w(lib mix.exs README.md CHANGELOG.md LICENSE .formatter.exs guides priv/codemode/prelude.js)
       ],
       elixir: "~> 1.20",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -71,11 +75,12 @@ defmodule Pea.MixProject do
   defp docs do
     [
       main: "readme",
-      source_ref: "v0.1.1",
+      source_ref: "v0.2.0",
       # `mix check` builds docs in :test, where test/support is compiled in.
       filter_modules: fn mod, _meta -> not String.starts_with?(inspect(mod), "Pea.Test.") end,
       extras: [
         "README.md",
+        "CHANGELOG.md",
         "guides/getting-started/build-a-code-reading-agent.md",
         "guides/howtos/how-to-run-an-agent-session.md",
         "guides/howtos/how-to-steer-a-running-session.md",

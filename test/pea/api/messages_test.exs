@@ -2,14 +2,14 @@ defmodule Pea.API.MessagesTest do
   @moduledoc """
   The one thing above the socket every Messages provider shares and none owns.
 
-  Driven with `Pea.API.LlamaCpp.Errors`, the vocabulary that ships with Pea. What a
+  Driven with `Pea.API.LocalMessages.Errors`, the vocabulary that ships with Pea. What a
   provider in another package adds is only the two things it passes — its vocabulary
   and its name — and `Pea.API.Anthropic.SharedWireTest` in that package's tests is
   where the two are compared.
   """
   use ExUnit.Case, async: true
 
-  alias Pea.API.{Context, HTTP, LlamaCpp, LoopbackServer, Messages}
+  alias Pea.API.{Context, HTTP, LocalMessages, LoopbackServer, Messages}
   alias Pea.{Message, Model}
 
   doctest Pea.API.Messages
@@ -19,7 +19,7 @@ defmodule Pea.API.MessagesTest do
       {:ok, server} =
         LoopbackServer.start(script: LoopbackServer.sse("event: ping\ndata: {}\n\n"))
 
-      model = Pea.Model.new(LlamaCpp, "pea-probe-2", max_tokens: 64)
+      model = Pea.Model.new(LocalMessages, "pea-probe-2", max_tokens: 64)
       context = Context.new(messages: [Message.user("hi")])
       url = server.base_url <> "/v1/messages"
       collect = fn _chunk, acc -> {:cont, acc} end
@@ -55,7 +55,7 @@ defmodule Pea.API.MessagesTest do
     test "reads the code out of the body's error.type" do
       body = ~s({"error":{"type":"exceed_context_size_error","message":"too long"}})
 
-      error = Messages.http_error(400, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(400, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.type == :context_overflow
       assert error.status == 400
@@ -64,7 +64,7 @@ defmodule Pea.API.MessagesTest do
     end
 
     test "falls back to the status when the body did not parse" do
-      error = Messages.http_error(503, "<html>", errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(503, "<html>", errors: LocalMessages.Errors, service: "X")
 
       assert error.type == :overloaded
       assert error.provider_code == nil
@@ -74,7 +74,7 @@ defmodule Pea.API.MessagesTest do
     test "a known code wins over the status" do
       body = ~s({"error":{"type":"exceed_context_size_error","message":"too long"}})
 
-      error = Messages.http_error(500, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(500, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.type == :context_overflow
     end
@@ -82,7 +82,7 @@ defmodule Pea.API.MessagesTest do
     test "a code and status with no type are a plain :http error" do
       body = ~s({"error":{"type":"authentication_error","message":"no"}})
 
-      error = Messages.http_error(401, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(401, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.type == :http
       assert error.provider_code == "authentication_error"
@@ -91,7 +91,7 @@ defmodule Pea.API.MessagesTest do
     test "reports the body's size rather than the body, which may hold anything" do
       body = ~s({"error":{"type":"server_error","message":"boom"}})
 
-      error = Messages.http_error(500, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(500, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.detail == %{body_bytes: byte_size(body)}
     end
@@ -99,7 +99,7 @@ defmodule Pea.API.MessagesTest do
     test "reads a retry-after given in seconds into the detail, in milliseconds" do
       error =
         Messages.http_error(429, "",
-          errors: LlamaCpp.Errors,
+          errors: LocalMessages.Errors,
           service: "X",
           headers: [{"content-type", "application/json"}, {"retry-after", " 12 "}]
         )
@@ -111,7 +111,7 @@ defmodule Pea.API.MessagesTest do
       for value <- ["Wed, 21 Oct 2015 07:28:00 GMT", "1.5", "-3", ""] do
         error =
           Messages.http_error(429, "",
-            errors: LlamaCpp.Errors,
+            errors: LocalMessages.Errors,
             service: "X",
             headers: [{"retry-after", value}]
           )
@@ -125,7 +125,7 @@ defmodule Pea.API.MessagesTest do
       # body disagree with the response line and win.
       body = ~s({"error":{"code":400,"type":"exceed_context_size_error","message":"too big"}})
 
-      error = Messages.http_error(200, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(200, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.status == 200
     end
@@ -133,7 +133,7 @@ defmodule Pea.API.MessagesTest do
     test "an unrecognised type is carried raw rather than dropped" do
       body = ~s({"error":{"type":"some_new_error","message":"?"}})
 
-      error = Messages.http_error(400, body, errors: LlamaCpp.Errors, service: "X")
+      error = Messages.http_error(400, body, errors: LocalMessages.Errors, service: "X")
 
       assert error.type == :http
       assert error.provider_code == "some_new_error"
@@ -155,8 +155,8 @@ defmodule Pea.API.MessagesTest do
       use Pea.API.Messages,
         name: "proxied",
         base_url: "http://127.0.0.1:8080",
-        credentials: Pea.API.LlamaCpp.Credentials,
-        errors: Pea.API.LlamaCpp.Errors,
+        credentials: Pea.API.LocalMessages.Credentials,
+        errors: Pea.API.LocalMessages.Errors,
         request_id_header: "request-id"
     end
 
@@ -167,7 +167,7 @@ defmodule Pea.API.MessagesTest do
     end
 
     test "is nil with no header set" do
-      assert LlamaCpp.request_id(Model.new(LlamaCpp, "qwen3"), @headers) == nil
+      assert LocalMessages.request_id(Model.new(LocalMessages, "qwen3"), @headers) == nil
     end
 
     test "reads the header named in use" do
@@ -190,8 +190,10 @@ defmodule Pea.API.MessagesTest do
 
   describe "__using__/1" do
     test "defines the provider from the options" do
-      assert LlamaCpp.name() == "llama_cpp"
-      assert LlamaCpp.url(Pea.Model.new(LlamaCpp, "qwen3")) == "http://127.0.0.1:8080/v1/messages"
+      assert LocalMessages.name() == "local_messages"
+
+      assert LocalMessages.url(Pea.Model.new(LocalMessages, "qwen3")) ==
+               "http://127.0.0.1:8000/v1/messages"
     end
   end
 end

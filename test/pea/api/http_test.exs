@@ -17,7 +17,7 @@ defmodule Pea.API.HTTPTest do
 
   alias Pea.API.Context
   alias Pea.API.HTTP
-  alias Pea.API.LlamaCpp
+  alias Pea.API.LocalMessages
   alias Pea.Message
   alias Pea.API.LoopbackServer
 
@@ -117,10 +117,10 @@ defmodule Pea.API.HTTPTest do
       assert Finch.find_pool(HTTP, destination) == :error
 
       assert {:ok, _acc} =
-               LlamaCpp.request(
+               LocalMessages.request(
                  Context.new(messages: [Message.user("hi")]),
-                 Pea.Model.new(LlamaCpp, "pea-probe-2", base_url: server.base_url),
-                 %LlamaCpp.Credentials{token: nil}
+                 Pea.Model.new(LocalMessages, "pea-probe-2", base_url: server.base_url),
+                 %LocalMessages.Credentials{token: nil}
                )
                |> HTTP.stream([], :none, fn _chunk, acc -> {:cont, acc} end)
 

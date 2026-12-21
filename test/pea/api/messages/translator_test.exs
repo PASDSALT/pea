@@ -2,30 +2,30 @@ defmodule Pea.API.Messages.TranslatorTest do
   @moduledoc """
   The shared Messages translator, driven by hand-written payloads.
 
-  Against a llama.cpp model and `Pea.API.LlamaCpp.Errors`, which is a choice about
-  which service's vocabulary the `error`-event assertions speak rather than a claim
-  that this module is llama.cpp's. Every Messages provider reads its bytes through
-  this code, and that is asserted where it can be asserted honestly:
-  `Pea.API.LlamaCpp.FixturesTest` runs captured local responses through this
-  translator and through a splitter written from the spec, which is evidence a
-  hand-written payload cannot be.
+  Against a `Pea.API.LocalMessages` model and `Pea.API.LocalMessages.Errors`,
+  which is a choice about which service's vocabulary the `error`-event assertions
+  speak rather than a claim that this module belongs to one server. Every Messages
+  provider reads its bytes through this code, and that is asserted where it can be
+  asserted honestly: `Pea.API.LocalMessages.FixturesTest` runs captured local
+  responses through this translator and through a splitter written from the spec,
+  which is evidence a hand-written payload cannot be.
 
   `:errors` is passed because `Pea.API.Messages.Translator.new/2` requires it. There
-  is no default, so this file naming llama.cpp's module is the same decision
-  `Pea.API.LlamaCpp.translator/1` makes, made once here.
+  is no default, so this file naming `LocalMessages.Errors` is the same decision
+  `Pea.API.LocalMessages.translator/1` makes, made once here.
   """
 
   use ExUnit.Case, async: true
 
   alias Pea.{Content, Error}
-  alias Pea.API.LlamaCpp.Errors
+  alias Pea.API.LocalMessages.Errors
   alias Pea.API.Messages.Translator
   alias Pea.API.SSE
   alias Pea.API.SSE.Decoder
 
   doctest Translator
 
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
   @timestamp ~U[2026-08-06 00:00:00Z]
 
   defp translator, do: Translator.new(@model, errors: Errors, timestamp: @timestamp)
@@ -908,7 +908,7 @@ defmodule Pea.API.Messages.TranslatorTest do
 
       # So a caller holding only the message can tell which provider served it.
       assert message.model == @model.id
-      assert message.provider == "llama_cpp"
+      assert message.provider == "local_messages"
     end
 
     test "uses the injected timestamp, which is when the stream started" do

@@ -6,21 +6,23 @@ then inspect the session log it recorded in `Pea.Storage`.
 
 ## Prerequisites
 
-Use Elixir 1.20 or later. On a supported Apple silicon Mac, follow the [Splash quickstart](https://github.com/incoai/splash#quick-start)
-to install Splash and start a model in one terminal.
+Use Elixir 1.20 or later. On Apple silicon Macs, install
+[Splash](https://github.com/incoai/splash#quick-start) and start a model in one
+terminal:
 
 ```sh
 brew install incoai/tap/splash
 splash serve --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
 ```
 
-Wait for `Ready` and leave the server running. The first run downloads the model.
-`Pea.API.LocalMessages` connects to `http://127.0.0.1:8000` by default.
-If you choose a different model, use its exact ID in `Pea.Model.new/3` below.
+Wait for `Ready` and leave the server running (the first run downloads the
+model). `Pea.API.LocalMessages` connects to `http://127.0.0.1:8000` by default;
+if you serve a different model, pass its exact ID to `Pea.Model.new/3` below.
 
-You can also use llama.cpp or another server with streaming Anthropic Messages
-and tool calls. For llama.cpp on port 8080, use the model ID it serves and pass
-`base_url: "http://127.0.0.1:8080"` to `Pea.Model.new/3`.
+You can also use `llama-server` or another server that supports streaming
+Anthropic Messages and tool calls. For `llama-server` on port `8080`, use the
+model ID it serves and pass `base_url: "http://127.0.0.1:8080"` to
+`Pea.Model.new/3`.
 
 In a second terminal, fetch dependencies in the `pea` checkout and start `iex`:
 
@@ -33,7 +35,7 @@ iex -S mix
 
 Before starting a session, we build a `Pea.Model` struct for the built-in
 `Pea.API.LocalMessages` provider and send a single synchronous request with
-`Pea.API.collect/3` to verify that Splash is reachable:
+`Pea.API.collect/3` to verify that your local server is reachable:
 
 ```elixir
 model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")

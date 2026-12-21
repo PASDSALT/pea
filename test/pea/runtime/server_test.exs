@@ -99,7 +99,7 @@ defmodule Pea.Runtime.ServerTest do
 
   # The `--alias` both captures were recorded against, so a session here names the model
   # its replayed bytes came back from. llama.cpp takes no credentials.
-  @model Pea.Model.new(Pea.API.LlamaCpp, "pea-probe-2")
+  @model Pea.Model.new(Pea.API.LocalMessages, "pea-probe-2")
 
   # Match the ID returned by the synthetic stream.
   @tool_call_id "ExampleToolCall00000000000000000"
@@ -2821,7 +2821,7 @@ defmodule Pea.Runtime.ServerTest do
       assert started == %{
                session_id: session,
                model: "pea-probe-2",
-               provider: Pea.API.LlamaCpp,
+               provider: Pea.API.LocalMessages,
                attempt: 1
              }
 

@@ -35,7 +35,7 @@ defmodule Mix.Tasks.Pea.Capture do
   provider's decoder and translator. `--dry-run` prints the request without
   sending it.
 
-  With Splash running locally and authentication disabled:
+  A local Messages server (such as Splash) needs no credentials by default:
 
       mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
       mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M \\

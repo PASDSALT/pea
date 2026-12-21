@@ -1,4 +1,4 @@
-defmodule Pea.API.LlamaCpp.RequestTest do
+defmodule Pea.API.LocalMessages.RequestTest do
   @moduledoc """
   The whole stack again, end to end over a socket — the third provider.
 
@@ -56,7 +56,7 @@ defmodule Pea.API.LlamaCpp.RequestTest do
   # The `--alias` the probe server actually ran with, written out rather than built
   # through the provider so the id the assertions read is the id on the struct.
   defp model(opts \\ []) do
-    struct!(%Model{id: "pea-probe-2", provider: Pea.API.LlamaCpp}, opts)
+    struct!(%Model{id: "pea-probe-2", provider: Pea.API.LocalMessages}, opts)
   end
 
   # Every request here is made with a model carrying the loopback server's address;
@@ -109,7 +109,7 @@ defmodule Pea.API.LlamaCpp.RequestTest do
 
       {:ok, stream} =
         start_stream(context, server,
-          credentials: %Pea.API.LlamaCpp.Credentials{token: "secret-probe-key"}
+          credentials: %Pea.API.LocalMessages.Credentials{token: "secret-probe-key"}
         )
 
       assert {:ok, _message} = Pea.API.await(stream, 2_000)
@@ -135,18 +135,16 @@ defmodule Pea.API.LlamaCpp.RequestTest do
       assert request.path == "/v1/messages"
     end
 
-    test "no anthropic-version header rides along", %{context: context} do
-      # The header the Anthropic HTTP module sends on every request, and the most
-      # likely thing to have been copied across with the rest of the module. Harmless
-      # if it were — llama-server tolerates it, probed — which is exactly why only a
-      # test would catch it.
+    test "sends anthropic-version and accept headers without anthropic-beta", %{context: context} do
       {:ok, server} = LoopbackServer.start(body: @haiku)
       {:ok, stream} = start_stream(context, server)
 
       assert {:ok, _message} = Pea.API.await(stream, 2_000)
       assert_received {:loopback_request, request}
 
-      refute List.keyfind(request.headers, "anthropic-version", 0)
+      assert {"anthropic-version", "2023-06-01"} =
+               List.keyfind(request.headers, "anthropic-version", 0)
+
       refute List.keyfind(request.headers, "anthropic-beta", 0)
       assert {"accept", "text/event-stream"} = List.keyfind(request.headers, "accept", 0)
     end
@@ -220,7 +218,7 @@ defmodule Pea.API.LlamaCpp.RequestTest do
       # The capture's own message_start says "pea-probe-2". A server restarted under a
       # different --alias must not relabel history.
       assert message.model == "renamed-by-the-caller"
-      assert message.provider == "llama_cpp"
+      assert message.provider == "local_messages"
     end
 
     test "the request id is nil, because no header can supply one",
@@ -379,7 +377,9 @@ defmodule Pea.API.LlamaCpp.RequestTest do
       {:ok, server} = LoopbackServer.start(status: 401, body: body)
 
       {:ok, stream} =
-        start_stream(context, server, credentials: %Pea.API.LlamaCpp.Credentials{token: "wrong"})
+        start_stream(context, server,
+          credentials: %Pea.API.LocalMessages.Credentials{token: "wrong"}
+        )
 
       assert {:error, error} = Pea.API.await(stream, 2_000)
 
@@ -408,9 +408,9 @@ defmodule Pea.API.LlamaCpp.RequestTest do
       assert error.message =~ "context size (4096 tokens)"
     end
 
-    test "a non-JSON body falls back to a message naming llama-server", %{context: context} do
+    test "a non-JSON body falls back to a message naming the provider", %{context: context} do
       # What a reverse proxy in front of the server answers with. The fallback message
-      # names llama-server on purpose: "HTTP 502" alone sends a reader looking at the
+      # names the provider on purpose: "HTTP 502" alone sends a reader looking at the
       # wrong machine.
       {:ok, server} =
         LoopbackServer.start(
@@ -426,7 +426,7 @@ defmodule Pea.API.LlamaCpp.RequestTest do
       assert error.type == :server_error
       assert error.status == 502
       assert error.provider_code == nil
-      assert error.message =~ "llama_cpp returned HTTP 502"
+      assert error.message =~ "local_messages returned HTTP 502"
     end
 
     test "a socket dying mid-stream is a :transport error with the partial",
@@ -567,7 +567,7 @@ defmodule Pea.API.LlamaCpp.RequestTest do
         Pea.API.stream(context, model(opts: [base_url: server.base_url]))
 
       assert {:ok, message} = Pea.API.await(stream, 2_000)
-      assert message.provider == "llama_cpp"
+      assert message.provider == "local_messages"
 
       assert_received {:loopback_request, request}
       assert request.path == "/v1/messages"

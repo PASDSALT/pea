@@ -3,7 +3,8 @@
 This guide shows how to make synchronous and streaming LLM requests directly
 with `Pea.API` without starting a session process, run tool calls manually
 against `Pea.API.Context`, and build an API request from a stored session log.
-Splash needs no credentials by default. If your server requires a bearer token, see
+A local Messages server (such as Splash or `llama-server`) needs no credentials
+by default; if your provider requires credentials, see
 [How to set up credentials](how-to-set-up-credentials.md).
 
 ## Make a synchronous call with Pea.API.collect/3

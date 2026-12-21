@@ -14,7 +14,7 @@ defmodule Pea.Core.StateTest do
 
   # A model for the tests that are not about one. `State.new/1` requires `:model`, so
   # `new/1` below supplies this unless the test names its own.
-  @model Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+  @model Model.new(Pea.API.LocalMessages, "qwen3-8b")
 
   defp new(opts), do: State.new(Keyword.put_new(opts, :model, @model))
 
@@ -35,7 +35,7 @@ defmodule Pea.Core.StateTest do
     # about what the state does with the struct it was handed rather than about what
     # the constructor puts on it.
     test "the model a session was given is what every call carries" do
-      model = %Model{id: "pea-probe", provider: Pea.API.LlamaCpp, opts: [thinking: 2048]}
+      model = %Model{id: "pea-probe", provider: Pea.API.LocalMessages, opts: [thinking: 2048]}
 
       state = State.new(session_id: "s1", model: model)
 

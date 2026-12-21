@@ -10,7 +10,7 @@ defmodule Pea.API.CredentialsTest do
   use ExUnit.Case, async: true
 
   alias Pea.API.Credentials
-  alias Pea.API.LlamaCpp
+  alias Pea.API.LocalMessages
 
   doctest Pea.API.Credentials
 
@@ -18,7 +18,7 @@ defmodule Pea.API.CredentialsTest do
 
   describe "resolve/2" do
     test "config :pea, provider, credentials: is returned" do
-      configured = %LlamaCpp.Credentials{token: "from-config"}
+      configured = %LocalMessages.Credentials{token: "from-config"}
       Application.put_env(:pea, @provider, credentials: configured)
       on_exit(fn -> Application.delete_env(:pea, @provider) end)
 

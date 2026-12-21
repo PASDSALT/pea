@@ -42,7 +42,7 @@ defmodule Pea.Compactor.ShippedTest do
     # The schema describes what the shipped strategies read, so a configuration the
     # guides show must pass it.
     test "options/0 accepts what the guides pass" do
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
 
       assert {:ok, _} =
                NimbleOptions.validate(

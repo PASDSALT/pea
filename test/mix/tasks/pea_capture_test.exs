@@ -64,9 +64,9 @@ defmodule Mix.Tasks.Pea.CaptureTest do
 
   describe "--decode replays a capture through the provider named" do
     test "decodes a capture with no --model at all" do
-      out = run(["--decode", @llama, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama, "--provider", "local_messages"])
 
-      assert out =~ ~s(provider "llama_cpp")
+      assert out =~ ~s(provider "local_messages")
       refute out =~ "decode failed"
 
       # The three printed sections, which are what a reader came for.
@@ -79,22 +79,20 @@ defmodule Mix.Tasks.Pea.CaptureTest do
       # --provider chooses the decoder; --model names the id the message is
       # attributed to and nothing else. A framing inferred from the model id is how
       # an SSE fixture ends up read by the wrong decoder.
-      out = run(["--decode", @llama, "--provider", "llama_cpp", "--model", "qwen3-1.7b"])
+      out = run(["--decode", @llama, "--provider", "local_messages", "--model", "qwen3-1.7b"])
 
-      assert out =~ ~s(provider "llama_cpp")
+      assert out =~ ~s(provider "local_messages")
       refute out =~ "decode failed"
       assert out =~ "attributed to qwen3-1.7b"
       assert out =~ "terminal: :message_end"
     end
 
     test "decodes every llama.cpp capture in test/fixtures without a failure" do
-      # The task wrote each under the provider's name, so the prefix says which
-      # provider reads it back.
       captures = Path.wildcard("test/fixtures/llama_cpp_*.sse")
       assert length(captures) >= 3
 
       for path <- captures do
-        out = run(["--decode", path, "--provider", "llama_cpp"])
+        out = run(["--decode", path, "--provider", "local_messages"])
 
         refute out =~ "decode failed", "#{path}: #{out}"
         refute out =~ "translation failed", "#{path}: #{out}"
@@ -105,7 +103,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
     test "reaches a message with content and usage" do
       # A decode that produces no content is a pass on the assertions above and
       # still useless, so the output is checked for the two things it exists to show.
-      out = run(["--decode", @llama, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama, "--provider", "local_messages"])
 
       assert out =~ "Pea.Content.Text"
       assert out =~ "usage: %Pea.Usage"
@@ -113,7 +111,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
     end
 
     test "shows tool-call content for the tools capture" do
-      out = run(["--decode", @llama_tools, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama_tools, "--provider", "local_messages"])
 
       assert out =~ "Pea.Content.ToolCall"
       assert out =~ "get_weather"
@@ -124,14 +122,14 @@ defmodule Mix.Tasks.Pea.CaptureTest do
       # here: `thinking_delta` and `signature_delta` are a path the other captures
       # do not take, and llama-server sends a signature of `""` rather than omitting
       # the field.
-      out = run(["--decode", @llama_thinking, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama_thinking, "--provider", "local_messages"])
 
       assert out =~ "Pea.Content.Thinking"
       assert out =~ "terminal: :message_end"
     end
 
     test "reports the byte count and that it fed one byte at a time" do
-      out = run(["--decode", @llama, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama, "--provider", "local_messages"])
 
       assert out =~ "#{File.stat!(@llama).size} bytes"
       assert out =~ "one at a time"
@@ -148,7 +146,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
           "--decode",
           @llama,
           "--provider",
-          "llama_cpp",
+          "local_messages",
           "--model",
           "nothing-like-this"
         ])
@@ -159,26 +157,26 @@ defmodule Mix.Tasks.Pea.CaptureTest do
     end
 
     test "no --model names the provider instead of inventing an id" do
-      out = run(["--decode", @llama, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama, "--provider", "local_messages"])
 
-      assert out =~ "attributed to llama_cpp (unnamed)"
+      assert out =~ "attributed to local_messages (unnamed)"
     end
   end
 
   describe "--provider names a module" do
     test "a bare name reaches the provider under Pea.API" do
-      out = run(["--decode", @llama, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama, "--provider", "local_messages"])
 
-      assert out =~ ~s(provider "llama_cpp")
-      assert out =~ "llama_cpp (unnamed)"
+      assert out =~ ~s(provider "local_messages")
+      assert out =~ "local_messages (unnamed)"
       assert out =~ "terminal: :message_end"
       refute out =~ "decode failed"
     end
 
     test "a full module name reaches the same provider" do
-      out = run(["--decode", @llama, "--provider", "Pea.API.LlamaCpp"])
+      out = run(["--decode", @llama, "--provider", "Pea.API.LocalMessages"])
 
-      assert out =~ ~s(provider "llama_cpp")
+      assert out =~ ~s(provider "local_messages")
       assert out =~ "terminal: :message_end"
     end
 
@@ -190,9 +188,9 @@ defmodule Mix.Tasks.Pea.CaptureTest do
 
     test "a name that is no module in this build says so" do
       error =
-        assert_raise Mix.Error, fn -> run(["--decode", @llama, "--provider", "llamacpp"]) end
+        assert_raise Mix.Error, fn -> run(["--decode", @llama, "--provider", "localmessages"]) end
 
-      assert error.message =~ "no module Pea.API.Llamacpp"
+      assert error.message =~ "no module Pea.API.Localmessages"
       assert error.message =~ "local_messages"
     end
 
@@ -211,7 +209,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
       # reported the way a real request would report it, rather than by a framing
       # sniffed off the file, which would be this task guessing the answer to a
       # question only the operator can settle.
-      out = run(["--decode", @llama_error, "--provider", "llama_cpp"])
+      out = run(["--decode", @llama_error, "--provider", "local_messages"])
 
       assert out =~ "0 protocol event(s)"
       assert out =~ "terminal: :error"
@@ -219,16 +217,16 @@ defmodule Mix.Tasks.Pea.CaptureTest do
 
     test "raises rather than crashing on a file that does not exist" do
       assert_raise File.Error, fn ->
-        run(["--decode", "test/fixtures/nope.sse", "--provider", "llama_cpp"])
+        run(["--decode", "test/fixtures/nope.sse", "--provider", "local_messages"])
       end
     end
   end
 
   describe "--dry-run" do
     test "prints a URL and a body, needing no credentials and no server" do
-      out = run(["--dry-run", "--provider", "llama_cpp", "--model", "qwen3"])
+      out = run(["--dry-run", "--provider", "local_messages", "--model", "qwen3"])
 
-      assert out =~ "Pea.API.LlamaCpp"
+      assert out =~ "Pea.API.LocalMessages"
       assert out =~ "/v1/messages"
       assert out =~ ~s("messages")
       assert out =~ "haiku about recursion"
@@ -236,7 +234,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
 
     test "the body it prints is valid JSON" do
       body =
-        ["--dry-run", "--provider", "llama_cpp", "--model", "qwen3"]
+        ["--dry-run", "--provider", "local_messages", "--model", "qwen3"]
         |> run()
         |> String.split("\n")
         |> List.last()
@@ -245,7 +243,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
     end
 
     test "--tools adds the declaration and swaps the prompt" do
-      out = run(["--dry-run", "--provider", "llama_cpp", "--model", "qwen3", "--tools"])
+      out = run(["--dry-run", "--provider", "local_messages", "--model", "qwen3", "--tools"])
 
       assert out =~ "get_weather"
       assert out =~ "weather in Melbourne"
@@ -254,14 +252,14 @@ defmodule Mix.Tasks.Pea.CaptureTest do
       refute out =~ "haiku about recursion"
     end
 
-    test "prints a llama-server request for --provider llama_cpp, with nothing looked up" do
+    test "prints a local Messages request for --provider local_messages, with nothing looked up" do
       # `--model` is an id sent verbatim on every provider, and `--dry-run` is where
       # nothing looks it up: the request is printed rather than sent, so the server
       # never gets a chance to say whether it can serve it.
-      out = run(["--dry-run", "--provider", "llama_cpp", "--model", "my-alias"])
+      out = run(["--dry-run", "--provider", "local_messages", "--model", "my-alias"])
 
-      assert out =~ "Pea.API.LlamaCpp"
-      assert out =~ "http://127.0.0.1:8080/v1/messages"
+      assert out =~ "Pea.API.LocalMessages"
+      assert out =~ "http://127.0.0.1:8000/v1/messages"
       assert out =~ ~s("model":"my-alias")
     end
 
@@ -270,7 +268,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
         run([
           "--dry-run",
           "--provider",
-          "llama_cpp",
+          "local_messages",
           "--model",
           "my-alias",
           "--base-url",
@@ -283,10 +281,10 @@ defmodule Mix.Tasks.Pea.CaptureTest do
     test "without --model raises rather than inventing an id" do
       # No provider has a model to default to: which ids a service serves is the
       # service's own answer.
-      error = assert_raise Mix.Error, fn -> run(["--dry-run", "--provider", "llama_cpp"]) end
+      error = assert_raise Mix.Error, fn -> run(["--dry-run", "--provider", "local_messages"]) end
 
       assert error.message =~ "--model is required"
-      assert error.message =~ "llama_cpp"
+      assert error.message =~ "local_messages"
     end
 
     test "an id spelled the way a cloud provider spells it is still sent" do
@@ -295,9 +293,9 @@ defmodule Mix.Tasks.Pea.CaptureTest do
       # that service's answer to give, and llama-server's is a 400 naming the id. A
       # refusal here could only be wrong in the direction that refuses working
       # requests.
-      out = run(["--dry-run", "--provider", "llama_cpp", "--model", "claude-haiku-4-5"])
+      out = run(["--dry-run", "--provider", "local_messages", "--model", "claude-haiku-4-5"])
 
-      assert out =~ "Pea.API.LlamaCpp"
+      assert out =~ "Pea.API.LocalMessages"
       assert out =~ ~s("model":"claude-haiku-4-5")
     end
 
@@ -306,7 +304,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
         run([
           "--dry-run",
           "--provider",
-          "llama_cpp",
+          "local_messages",
           "--model",
           "qwen3",
           "--prompt",
@@ -321,7 +319,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
   describe "options" do
     test "an unknown switch is rejected rather than ignored" do
       assert_raise OptionParser.ParseError, fn ->
-        run(["--dry-run", "--provider", "llama_cpp", "--nope"])
+        run(["--dry-run", "--provider", "local_messages", "--nope"])
       end
     end
   end

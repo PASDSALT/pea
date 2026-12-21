@@ -32,7 +32,7 @@ defmodule Pea.APITest do
   end
 
   defp model(server, extra \\ []) do
-    Model.new(Pea.API.LlamaCpp, @llama_id, [base_url: server.base_url] ++ extra)
+    Model.new(Pea.API.LocalMessages, @llama_id, [base_url: server.base_url] ++ extra)
   end
 
   describe "collect/3" do
@@ -181,7 +181,7 @@ defmodule Pea.APITest do
 
       model = %Model{
         id: "a-name-nobody-wrote-down",
-        provider: Pea.API.LlamaCpp,
+        provider: Pea.API.LocalMessages,
         opts: [base_url: server.base_url]
       }
 
@@ -235,7 +235,7 @@ defmodule Pea.APITest do
 
       # Unparseable once truncated, so the message falls back to naming the status —
       # which is the honest thing to report when the body is not JSON.
-      assert error.message == "llama_cpp returned HTTP 500"
+      assert error.message == "local_messages returned HTTP 500"
     end
   end
 end

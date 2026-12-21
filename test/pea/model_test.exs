@@ -51,5 +51,5 @@ defmodule Pea.ModelTest do
   end
 
   # The alias the fixtures were recorded against, called with `opts`.
-  defp model(opts \\ []), do: Model.new(Pea.API.LlamaCpp, "pea-probe-2", opts)
+  defp model(opts \\ []), do: Model.new(Pea.API.LocalMessages, "pea-probe-2", opts)
 end
