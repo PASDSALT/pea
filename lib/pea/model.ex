@@ -6,7 +6,7 @@ defmodule Pea.Model do
     * `:id` - the provider's identifier string for the model.
     * `:opts` - keyword list of call and provider options.
 
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 8192)
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 8192)
       {:ok, session} = Pea.start_session(model: model)
 
   ## Options
@@ -49,11 +49,11 @@ defmodule Pea.Model do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> {model.id, model.provider, model.opts}
-      {"qwen3-8b", Pea.API.LlamaCpp, []}
+      {"qwen3-8b", Pea.API.LocalMessages, []}
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 8192).opts
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 8192).opts
       [max_tokens: 8192]
   """
   @spec new(provider(), String.t(), keyword()) :: t()
@@ -70,13 +70,13 @@ defmodule Pea.Model do
 
   ## Examples
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b") |> Pea.Model.output_limit()
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b") |> Pea.Model.output_limit()
       4096
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: nil) |> Pea.Model.output_limit()
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: nil) |> Pea.Model.output_limit()
       4096
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 8192) |> Pea.Model.output_limit()
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 8192) |> Pea.Model.output_limit()
       8192
   """
   @spec output_limit(t()) :: pos_integer()
@@ -95,10 +95,10 @@ defmodule Pea.Model do
 
   ## Examples
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b") |> Pea.Model.input?(:image)
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b") |> Pea.Model.input?(:image)
       true
 
-      iex> Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", input: [:text]) |> Pea.Model.input?(:image)
+      iex> Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", input: [:text]) |> Pea.Model.input?(:image)
       false
   """
   @spec input?(t(), :text | :image) :: boolean()

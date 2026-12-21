@@ -11,7 +11,7 @@ To steer a running session without cancelling its current step, call
 `Pea.send/2` while the turn is in progress:
 
 ```elixir
-{:ok, session} = Pea.start_session(model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"))
+{:ok, session} = Pea.start_session(model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"))
 
 :ok = Pea.send(session, "Read mix.exs and summarize it.")
 :ok = Pea.send(session, "Skip the deps section.")

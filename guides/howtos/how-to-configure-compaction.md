@@ -15,7 +15,7 @@ along with `:context_window`:
 {:ok, session} =
   Pea.start_session(
     compactor: {Pea.Compactor.Summary, context_window: 200_000},
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 
@@ -48,7 +48,7 @@ Pea ships with two `Pea.Compactor` strategies:
   model. That model keeps its own options, so set its effort there:
 
   ```elixir
-  cheap = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-1.7b")
+  cheap = Pea.Model.new(Pea.API.LocalMessages, "qwen3-1.7b", base_url: "http://127.0.0.1:8080")
 
   compactor: {Pea.Compactor.Summary, context_window: 200_000, model: cheap, max_tokens: 8_000}
   ```
@@ -62,7 +62,7 @@ Pea ships with two `Pea.Compactor` strategies:
     Pea.start_session(
       compactor: {Pea.Compactor.SpillToFile, context_window: 200_000, dir: "/var/pea"},
       tools: [Pea.Tool.Read],
-      model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
     )
   ```
 

@@ -8,7 +8,7 @@ defmodule Pea.Core do
   `Pea.Runtime.Server` is the process that runs these effects and feeds their
   results back into `step/2`.
 
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       state = Pea.Core.State.new(session_id: "s1", model: model)
 
       {[{:emit, _entries}, :call_model], state} =
@@ -67,7 +67,7 @@ defmodule Pea.Core do
 
   User message:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> {[{:emit, [entry]}, :call_model], state} =
       ...>   Pea.Core.step(state, {:user_message, Pea.Message.user("hi")})
@@ -77,7 +77,7 @@ defmodule Pea.Core do
 
   Notification:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> {[{:emit, [entry]}, :call_model], state} =
       ...>   Pea.Core.step(state, {:notification, "ci", [Pea.Content.text("build finished")]})
@@ -86,7 +86,7 @@ defmodule Pea.Core do
 
   Queued messages:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> queued = [
       ...>   {:user_message, Pea.Message.user("also check the tests")},
@@ -99,7 +99,7 @@ defmodule Pea.Core do
 
   Model result:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> message = Pea.Message.assistant([Pea.Content.text("hello")], stop_reason: :stop)
       iex> {[{:emit, [entry]}, halt], _state} = Pea.Core.step(state, {:model_result, message})
@@ -108,7 +108,7 @@ defmodule Pea.Core do
 
   Model result with tool calls:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> calls = [Pea.Content.tool_call("c1", "read", %{}), Pea.Content.tool_call("c2", "ls", %{})]
       iex> message = Pea.Message.assistant(calls, stop_reason: :tool_use)
@@ -119,7 +119,7 @@ defmodule Pea.Core do
 
   Interruption:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> partial = Pea.Message.assistant([Pea.Content.text("Reading ")], stop_reason: :aborted)
       iex> {[{:emit, entries}, halt], _state} =
@@ -129,7 +129,7 @@ defmodule Pea.Core do
 
   Resuming a completed turn is a no-op:
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> {effects, _state} = Pea.Core.step(Pea.Core.State.new(session_id: "s1", model: model), :resume)
       iex> effects
       []

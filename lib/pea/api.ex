@@ -45,12 +45,12 @@ defmodule Pea.API do
         end
       end
 
-      {:ok, _printer} = Printer.start_link(Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"))
+      {:ok, _printer} = Printer.start_link(Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"))
 
   ## Providers
 
-  A provider is any module implementing `Pea.API.Provider`. `Pea.API.LlamaCpp`
-  ships with Pea.
+  A provider is any module implementing `Pea.API.Provider`. `Pea.API.LocalMessages`
+  streams from Splash, llama.cpp, and compatible Anthropic Messages servers.
 
   ## Errors
 
@@ -190,7 +190,7 @@ defmodule Pea.API do
   ## Examples
 
       context = Pea.API.Context.new(messages: [Pea.Message.user("What is a fold?")])
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
       {:ok, message} = Pea.API.collect(context, model)
       Pea.Message.text(message)
   """

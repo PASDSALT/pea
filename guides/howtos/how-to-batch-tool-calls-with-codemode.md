@@ -30,7 +30,7 @@ tag the tools in `:tools` that scripts may call with `codemode: :on` or
       memory_mb: 64
     ],
     root: File.cwd!(),
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 

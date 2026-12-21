@@ -18,7 +18,7 @@ defmodule Pea.Storage.Buffer do
       {:ok, session} =
         Pea.start_session(
           storage: {Pea.Storage.Buffer, MyApp.Log},
-          model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+          model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
         )
 
   Start a buffer after the backend it writes to. See

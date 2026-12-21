@@ -11,7 +11,7 @@ defmodule Pea.Config do
 
   Provider-specific keys are configured under the provider module:
 
-      config :pea, Pea.API.LlamaCpp, base_url: "http://localhost:8080"
+      config :pea, Pea.API.LocalMessages, base_url: "http://localhost:8000"
   """
 
   @doc """
@@ -31,10 +31,10 @@ defmodule Pea.Config do
 
   ## Examples
 
-      iex> Pea.Config.provider(Pea.API.LlamaCpp, :base_url)
+      iex> Pea.Config.provider(Pea.API.LocalMessages, :base_url)
       nil
 
-      iex> Pea.Config.provider(Pea.API.LlamaCpp, :region, "us-east-1")
+      iex> Pea.Config.provider(Pea.API.LocalMessages, :region, "us-east-1")
       "us-east-1"
   """
   @spec provider(module(), atom(), term()) :: term()

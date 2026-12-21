@@ -49,7 +49,7 @@ defmodule Pea do
         def handle_info({:pea_session, _session, _event}, session), do: {:noreply, session}
       end
 
-      {:ok, assistant} = Assistant.start_link(Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"))
+      {:ok, assistant} = Assistant.start_link(Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"))
       Assistant.ask(assistant, "What is the wingspan of an African swallow?")
   """
 

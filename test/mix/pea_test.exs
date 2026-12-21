@@ -13,6 +13,7 @@ defmodule Mix.PeaTest do
       # No table: the module name is the persisted name camelized, which is what
       # makes `llama_cpp` reach `LlamaCpp` — and `acme` reach `Pea.API.Acme`
       # once the package that defines it is on the code path.
+      assert Mix.Pea.provider!("local_messages") == Pea.API.LocalMessages
       assert Mix.Pea.provider!("llama_cpp") == Pea.API.LlamaCpp
     end
 

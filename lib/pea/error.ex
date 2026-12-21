@@ -4,7 +4,7 @@ defmodule Pea.Error do
   `Pea.Message.Assistant` and `Pea.Session.Entry.Error`.
 
       context = Pea.API.Context.new(messages: [Pea.Message.user("hi")])
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
 
       case Pea.API.collect(context, model) do
         {:ok, message} -> message
@@ -121,14 +121,14 @@ defmodule Pea.Error do
 
   ## Examples
 
-      iex> error = Pea.Error.wrong_credentials(Pea.API.LlamaCpp.Credentials, %{token: "sk-1"})
+      iex> error = Pea.Error.wrong_credentials(Pea.API.LocalMessages.Credentials, %{token: "sk-1"})
       iex> {error.type, error.detail}
-      {:missing_credentials, %{expected: Pea.API.LlamaCpp.Credentials, got: nil}}
+      {:missing_credentials, %{expected: Pea.API.LocalMessages.Credentials, got: nil}}
 
       iex> error =
       ...>   Pea.Error.wrong_credentials(
-      ...>     Pea.API.LlamaCpp.Credentials,
-      ...>     %Pea.Model{id: "qwen3-8b", provider: Pea.API.LlamaCpp}
+      ...>     Pea.API.LocalMessages.Credentials,
+      ...>     %Pea.Model{id: "qwen3-8b", provider: Pea.API.LocalMessages}
       ...>   )
       iex> error.detail.got
       Pea.Model

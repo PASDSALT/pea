@@ -48,7 +48,7 @@ defmodule Pea.Compactor.SpillToFile do
     Pea.start_session(
       compactor: {Pea.Compactor.SpillToFile, context_window: 200_000},
       tools: [Pea.Tool.Read],
-      model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
     )
   ```
 
@@ -103,7 +103,7 @@ defmodule Pea.Compactor.SpillToFile do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> usage = Pea.Usage.new(input: 1_500)
       iex> message = Pea.Message.assistant([Pea.Content.text("ok")], usage: usage)
       iex> entry = Pea.Session.Entry.assistant_message(session_id: "s1", message: message)

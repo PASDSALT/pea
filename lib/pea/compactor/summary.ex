@@ -63,7 +63,7 @@ defmodule Pea.Compactor.Summary do
   {:ok, session} =
     Pea.start_session(
       compactor: {Pea.Compactor.Summary, context_window: 200_000},
-      model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
     )
   ```
 
@@ -170,7 +170,7 @@ defmodule Pea.Compactor.Summary do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> usage = Pea.Usage.new(input: 1_500)
       iex> message = Pea.Message.assistant([Pea.Content.text("ok")], usage: usage)
       iex> entry = Pea.Session.Entry.assistant_message(session_id: "s1", message: message)
@@ -225,7 +225,7 @@ defmodule Pea.Compactor.Summary do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", thinking: 2048)
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", thinking: 2048)
       iex> summary = Pea.Compactor.Summary.summary_model(model)
       iex> {summary.id, summary.opts}
       {"qwen3-8b", [max_tokens: 16_000]}

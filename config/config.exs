@@ -11,12 +11,12 @@ config :pea,
   pool_timeout: 5_000
 
 # A provider's own keys live under its module, read by Pea.Config.provider/3. A
-# nil base_url means the provider's default host, http://127.0.0.1:8080 for
-# llama.cpp. A provider package reads the same shape.
+# nil base_url keeps the provider default (port 8000 for Splash).
+config :pea, Pea.API.LocalMessages, base_url: nil
 config :pea, Pea.API.LlamaCpp, base_url: nil
 
 # There is no default model key. Which model a call goes to is the `:model` option
-# it carries — `Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")` — because an id
+# it carries — `Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")` — because an id
 # means something only to the provider that serves it, and a configured pair would
 # let a call name a model without saying which service answers it.
 

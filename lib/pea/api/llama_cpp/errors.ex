@@ -21,11 +21,6 @@ defmodule Pea.API.LlamaCpp.Errors do
 
   @behaviour Pea.API.Errors
 
-  @codes %{
-    "exceed_context_size_error" => :context_overflow,
-    "server_error" => :server_error
-  }
-
   @doc """
   Maps a `llama-server` error `type` string to a `t:Pea.Error.provider_type/0`,
   or `nil` when unmapped.
@@ -40,5 +35,5 @@ defmodule Pea.API.LlamaCpp.Errors do
   """
   @impl Pea.API.Errors
   @spec parse(String.t() | nil) :: Pea.Error.provider_type() | nil
-  def parse(raw), do: Map.get(@codes, raw)
+  defdelegate parse(raw), to: Pea.API.LocalMessages.Errors
 end

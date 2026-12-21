@@ -9,7 +9,7 @@ defmodule Pea.Core.State do
       state =
         Pea.Core.State.new(
           session_id: "s1",
-          model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 8192),
+          model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 8192),
           system: "Be brief.",
           compactor: {Pea.Compactor.Summary, context_window: 200_000}
         )
@@ -66,7 +66,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> {Pea.Core.State.session_id(state), Pea.Core.State.leaf(state)}
       {"s1", nil}
@@ -74,7 +74,7 @@ defmodule Pea.Core.State do
   With existing log entries:
 
       iex> entry = Pea.Session.Entry.user_message(session_id: "s1", message: Pea.Message.user("hi"))
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", entries: [entry], model: model)
       iex> Pea.Core.State.leaf(state) == entry
       true
@@ -98,7 +98,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.session_id()
       "s1"
   """
@@ -110,7 +110,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.entries()
       []
   """
@@ -125,11 +125,11 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.outstanding_tool_calls()
       []
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> call = Pea.Content.tool_call("c1", "ls", %{})
       iex> reply = Pea.Message.assistant([call], stop_reason: :tool_use)
       iex> entry = Pea.Session.Entry.assistant_message(session_id: "s1", message: reply)
@@ -166,7 +166,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model)
       ...> |> Pea.Core.State.cancellable_tool_calls()
       []
@@ -201,7 +201,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.leaf()
       nil
   """
@@ -214,16 +214,16 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.compactor()
       nil
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(session_id: "s1", compactor: Pea.Compactor.Summary, model: model)
       ...> |> Pea.Core.State.compactor()
       Pea.Compactor.Summary
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Core.State.new(
       ...>   session_id: "s1",
       ...>   compactor: {Pea.Compactor.Summary, context_window: 4096},
@@ -244,13 +244,13 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> entry = Pea.Session.Entry.user_message(session_id: "s1", message: Pea.Message.user("hi"))
       iex> state = Pea.Core.State.new(session_id: "s1", entries: [entry], model: model)
       iex> Pea.Core.State.should_compact?(state, Pea.Core.State.context(state))
       false
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> reply = Pea.Message.assistant([Pea.Content.text("ok")], usage: Pea.Usage.new(input: 4_000))
       iex> entry = Pea.Session.Entry.assistant_message(session_id: "s1", message: reply)
       iex> state =
@@ -275,7 +275,7 @@ defmodule Pea.Core.State do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model)
       iex> Pea.Core.State.model(state).id
       "qwen3-8b"
@@ -290,7 +290,7 @@ defmodule Pea.Core.State do
   ## Examples
 
       iex> entry = Pea.Session.Entry.user_message(session_id: "s1", message: Pea.Message.user("hi"))
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> context =
       ...>   Pea.Core.State.new(
       ...>     session_id: "s1", entries: [entry], system: "Be brief.", model: model
@@ -314,7 +314,7 @@ defmodule Pea.Core.State do
   ## Examples
 
       iex> entry = Pea.Session.Entry.user_message(session_id: "s1", message: Pea.Message.user("hi"))
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> state = Pea.Core.State.new(session_id: "s1", model: model) |> Pea.Core.State.append(entry)
       iex> Pea.Core.State.leaf(state) == entry
       true

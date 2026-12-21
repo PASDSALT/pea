@@ -1,5 +1,8 @@
 defmodule Pea.API.LlamaCpp do
   @moduledoc """
+  For new integrations see `Pea.API.LocalMessages`. This provider preserves
+  the `llama_cpp` identifier, configuration and port for existing callers.
+
   Implements `Pea.API.Provider` for a local `llama-server` over its
   `/v1/messages` endpoint.
 

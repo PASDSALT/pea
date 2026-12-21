@@ -56,7 +56,7 @@ or lower the byte limit:
   Pea.start_session(
     tools: [{Pea.Tool.Read, max_image_bytes: 5_000_000}],
     root: File.cwd!(),
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen2.5-vl-7b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 :ok = Pea.send(session, "Compare mockup.png with screenshot.png.")
@@ -114,7 +114,7 @@ to read an image file.
 that does not accept image inputs, pass `input: [:text]` to `Pea.Model.new/3`:
 
 ```elixir
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", input: [:text])
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M", input: [:text])
 
 Pea.Model.input?(model, :image)
 #=> false

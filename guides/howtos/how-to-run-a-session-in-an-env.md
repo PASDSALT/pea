@@ -26,7 +26,7 @@ To run a session inside another `Pea.Env` driver, pass a `t:Pea.Env.spec/0`
       Pea.Tool.Edit,
       Pea.Tool.Bash
     ],
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 
@@ -56,7 +56,7 @@ after the driver starts and before the session accepts turns:
     env: {Pea.Env.Local, setup: "mix deps.get && mix compile"},
     root: "/home/me/app",
     tools: [Pea.Tool.Bash],
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 
@@ -70,7 +70,7 @@ returns `{:error, {:shutdown, {:env, reason}}}`:
 {:error, {:shutdown, {:env, reason}}} =
   Pea.start_session(
     env: {Pea.Env.Local, setup: "echo 'missing database' >&2; exit 1"},
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 reason
@@ -91,7 +91,7 @@ alive across `Pea.stop_session/1` calls—start the environment yourself with
     session_id: "workspace-1"
   )
 
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 
 {:ok, planner} =
   Pea.start_session(

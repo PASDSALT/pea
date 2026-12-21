@@ -13,7 +13,7 @@ defmodule Pea.Storage.Jsonl do
         Pea.start_session(
           storage: {Pea.Storage.Jsonl, MyApp.Log},
           session_id: "s1",
-          model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+          model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
         )
 
   Behind a `Pea.Storage.Buffer`, sessions append to ETS and the buffer's writer

@@ -14,7 +14,7 @@ preset names to child session options (plus a `:description` shown to the
 model):
 
 ```elixir
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 
 agent_tool =
   {Pea.Tool.Agent,

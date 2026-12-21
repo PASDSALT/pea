@@ -26,7 +26,7 @@ defmodule Pea.Tool do
       {:ok, session} =
         Pea.start_session(
           tools: [MyApp.Tool.Hostname, {Pea.Tool.Read, max_bytes: 200_000}],
-          model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+          model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
         )
 
   See [How to write a tool](how-to-write-a-tool.md).

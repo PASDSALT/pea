@@ -21,7 +21,7 @@ To override these settings, pass `:retry` options (or a `Pea.Retry` struct) to
 {:ok, session} =
   Pea.start_session(
     retry: [max_retries: 3, base_ms: 500, max_ms: 10_000, jitter: 0.1],
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 
@@ -36,7 +36,7 @@ To fail the turn immediately on the first model error without retrying, set
 {:ok, session} =
   Pea.start_session(
     retry: [max_retries: 0],
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 
@@ -54,7 +54,7 @@ end
 {:ok, session} =
   Pea.start_session(
     retry: [retryable?: retryable?],
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 ```
 

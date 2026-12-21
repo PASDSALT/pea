@@ -26,7 +26,7 @@ defmodule Pea.API.ProviderTest do
   # list of providers: a `t:Pea.Model.t/0` carries the module it was built by, so
   # routing needs no registry and a caller's own provider is passed the same way
   # these are. The drift test below is what keeps this list honest.
-  @built_ins [Pea.API.LlamaCpp]
+  @built_ins [Pea.API.LocalMessages, Pea.API.LlamaCpp]
 
   # Every required callback the behaviour declares, with its arity. Written out
   # rather than read from behaviour_info/1 so that removing a callback from the
@@ -47,6 +47,7 @@ defmodule Pea.API.ProviderTest do
   # log written yesterday means. The fixtures under test/fixtures already hold
   # exactly these.
   @provenance %{
+    Pea.API.LocalMessages => "local_messages",
     Pea.API.LlamaCpp => "llama_cpp"
   }
 
@@ -102,10 +103,11 @@ defmodule Pea.API.ProviderTest do
       assert Enum.sort(Map.keys(@provenance)) == Enum.sort(@built_ins)
     end
 
-    test "is the set the captures are attributed to" do
+    test "covers every capture owner and has captures for every decoder" do
       owners = @captures |> Map.values() |> Enum.uniq() |> Enum.sort()
 
-      assert owners == Enum.sort(@built_ins)
+      assert owners -- @built_ins == []
+      assert MapSet.new(owners, &decoder_module/1) == MapSet.new(@built_ins, &decoder_module/1)
     end
   end
 

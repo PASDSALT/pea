@@ -3,7 +3,7 @@ defmodule Pea.API.Messages.Body do
   Builds the JSON body of a Messages API streaming request.
 
       context = Pea.API.Context.new(system: "Be brief.", messages: [Pea.Message.user("hi")])
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 1024)
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 1024)
       Pea.API.Messages.Body.build_body(context, model)
       # => %{
       #      "model" => "qwen3-8b",
@@ -42,7 +42,7 @@ defmodule Pea.API.Messages.Body do
   ## Examples
 
       iex> context = Pea.API.Context.new(system: "Be brief.", messages: [Pea.Message.user("hi")])
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> body = Pea.API.Messages.Body.build_body(context, model)
       iex> body["messages"]
       [%{"role" => "user", "content" => [%{"type" => "text", "text" => "hi"}]}]

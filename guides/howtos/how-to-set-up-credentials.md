@@ -13,9 +13,10 @@ provider's credentials struct under `config :pea, <Provider>, credentials:`:
 ```elixir
 import Config
 
-config :pea, Pea.API.LlamaCpp,
-  credentials: %Pea.API.LlamaCpp.Credentials{
-    token: System.get_env("LLAMA_API_KEY")
+config :pea, Pea.API.LocalMessages,
+  base_url: System.get_env("PEA_LOCAL_MESSAGES_BASE_URL"),
+  credentials: %Pea.API.LocalMessages.Credentials{
+    token: System.get_env("PEA_LOCAL_MESSAGES_API_KEY")
   }
 
 config :pea, MyApp.API.Acme,
@@ -32,9 +33,10 @@ model = Pea.Model.new(MyApp.API.Acme, "acme-chat")
 {:ok, session} = Pea.start_session(model: model)
 ```
 
-A local `llama-server` running without `--api-key` requires no configuration;
-`Pea.API.LlamaCpp.Credentials.resolve/0` returns `{:ok, nil}` and omits the
-`authorization` header.
+With authentication disabled, omit the credentials configuration entirely.
+`Pea.API.LocalMessages.Credentials.resolve/0` returns `{:ok, nil}` and Pea omits
+the `authorization` header. If you enable authentication in Splash, set
+`PEA_LOCAL_MESSAGES_API_KEY` to the same bearer token in the Pea process.
 
 ## Pass credentials to a single model
 
@@ -43,10 +45,10 @@ pass the provider's credentials struct in the `:credentials` option of
 `Pea.Model.new/3`:
 
 ```elixir
-credentials = %Pea.API.LlamaCpp.Credentials{token: "sk-local-1"}
+credentials = %Pea.API.LocalMessages.Credentials{token: "sk-local-1"}
 
 model =
-  Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b",
+  Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M",
     credentials: credentials
   )
 ```
@@ -55,8 +57,8 @@ Credentials structs derive `Inspect` with `only: []` so tokens are redacted
 whenever a struct or model is inspected:
 
 ```elixir
-inspect(%Pea.API.LlamaCpp.Credentials{token: "sk-local-1"})
-#=> "#Pea.API.LlamaCpp.Credentials<...>"
+inspect(%Pea.API.LocalMessages.Credentials{token: "sk-local-1"})
+#=> "#Pea.API.LocalMessages.Credentials<...>"
 ```
 
 ## Handle missing or mismatched credentials
@@ -78,11 +80,11 @@ Passing a credentials struct that belongs to a different provider returns the
 same `:missing_credentials` error type with `:expected` and `:got` in `detail`:
 
 ```elixir
-wrong = %Pea.API.LlamaCpp.Credentials{token: "sk-1"}
+wrong = %Pea.API.LocalMessages.Credentials{token: "sk-1"}
 model = Pea.Model.new(MyApp.API.Acme, "acme-chat", credentials: wrong)
 
 {:error, error} = Pea.API.collect(context, model)
-error.detail  #=> %{expected: MyApp.API.Acme.Credentials, got: Pea.API.LlamaCpp.Credentials}
+error.detail  #=> %{expected: MyApp.API.Acme.Credentials, got: Pea.API.LocalMessages.Credentials}
 ```
 
 Refer to `Pea.API.Credentials` for the credential resolution contract, and see

@@ -44,7 +44,7 @@ defmodule MyApp.Assistant do
   def handle_info({:pea_session, _session, _event}, session), do: {:noreply, session}
 end
 
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 {:ok, assistant} = MyApp.Assistant.start_link(model)
 MyApp.Assistant.ask(assistant, "What is a fold in functional programming?")
 ```
@@ -87,7 +87,7 @@ model again until the turn finishes:
       Pea.Tool.Bash
     ],
     root: File.cwd!(),
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 :ok = Pea.send(session, "How many lines are in mix.exs?")
@@ -106,7 +106,7 @@ On startup, a session loads any existing entries for its `:session_id` and
 resumes from where it left off:
 
 ```elixir
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 
 {:ok, session} = Pea.start_session(session_id: "s1", model: model)
 :ok = Pea.send(session, "My name is Ada. Reply with just: noted")
@@ -205,7 +205,7 @@ defmodule MyApp.Listener do
   def handle_info({:pea_session, _session, _event}, session), do: {:noreply, session}
 end
 
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 {:ok, _listener} = MyApp.Listener.start_link({"s3", model})
 :ok = Pea.send("s3", "What is a fold?")
 ```

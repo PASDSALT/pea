@@ -22,7 +22,7 @@ defmodule Pea.Storage.Memory do
       {:ok, session} =
         Pea.start_session(
           storage: storage,
-          model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+          model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
         )
   """
 

@@ -3,7 +3,7 @@
 This guide shows how to make synchronous and streaming LLM requests directly
 with `Pea.API` without starting a session process, run tool calls manually
 against `Pea.API.Context`, and build an API request from a stored session log.
-You need configured provider credentials; see
+Splash needs no credentials by default. If your server requires a bearer token, see
 [How to set up credentials](how-to-set-up-credentials.md).
 
 ## Make a synchronous call with Pea.API.collect/3
@@ -13,7 +13,7 @@ Build a `Pea.Model` with `Pea.Model.new/3` and a `Pea.API.Context` with
 `Pea.Message.Assistant` is assembled:
 
 ```elixir
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 1024)
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M", max_tokens: 1024)
 
 context =
   Pea.API.Context.new(

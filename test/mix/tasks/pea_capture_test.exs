@@ -193,7 +193,7 @@ defmodule Mix.Tasks.Pea.CaptureTest do
         assert_raise Mix.Error, fn -> run(["--decode", @llama, "--provider", "llamacpp"]) end
 
       assert error.message =~ "no module Pea.API.Llamacpp"
-      assert error.message =~ "llama_cpp"
+      assert error.message =~ "local_messages"
     end
 
     test "a module that is not a provider says so" do

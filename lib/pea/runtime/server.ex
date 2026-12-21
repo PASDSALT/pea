@@ -30,7 +30,7 @@ defmodule Pea.Runtime.Server do
         def handle_info({:pea_session, _session, _event}, session), do: {:noreply, session}
       end
 
-      Assistant.start_link(Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"))
+      Assistant.start_link(Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b"))
 
   ## States
 
@@ -366,7 +366,7 @@ defmodule Pea.Runtime.Server do
               "#{inspect(unknown)} are not a session's options, which are " <>
                 "#{inspect(@known)}. A model call's — max_tokens:, thinking: and the " <>
                 "rest — go on the model, as " <>
-                ~s|model: Model.new(Pea.API.LlamaCpp, "qwen3-8b", max_tokens: 200)|
+                ~s|model: Model.new(Pea.API.LocalMessages, "qwen3-8b", max_tokens: 200)|
     end
   end
 

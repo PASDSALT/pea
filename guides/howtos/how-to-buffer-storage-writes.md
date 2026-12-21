@@ -60,7 +60,7 @@ session:
   Pea.start_session(
     storage: {Pea.Storage.Buffer, MyApp.Log},
     session_id: "s1",
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 :ok = Pea.send(session, "My name is Ada. Reply with just: noted")

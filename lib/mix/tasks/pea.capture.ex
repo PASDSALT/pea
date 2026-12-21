@@ -35,17 +35,17 @@ defmodule Mix.Tasks.Pea.Capture do
   provider's decoder and translator. `--dry-run` prints the request without
   sending it.
 
-  A local `llama-server` needs no credentials:
+  With Splash running locally and authentication disabled:
 
-      mix pea.capture --provider llama_cpp --model qwen3-1.7b
-      mix pea.capture --provider llama_cpp --model qwen3-1.7b \\
+      mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
+      mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M \\
         --prompt "Write a haiku about recursion."
-      mix pea.capture --provider llama_cpp --model qwen3-1.7b --tools
-      mix pea.capture --provider llama_cpp --model qwen3-1.7b \\
+      mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M --tools
+      mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M \\
         --base-url http://127.0.0.1:8081
-      mix pea.capture --provider llama_cpp --model qwen3-1.7b --dry-run
+      mix pea.capture --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M --dry-run
       mix pea.capture --decode test/fixtures/llama_cpp_messages_haiku.sse \\
-        --provider llama_cpp --model qwen3-1.7b
+        --provider local_messages --model qwen3-1.7b
       mix pea.capture --decode test/fixtures/acme_haiku.sse --provider My.Acme
 
   A provider from a package works once that package is a dependency of the project
@@ -57,7 +57,7 @@ defmodule Mix.Tasks.Pea.Capture do
   ## Options
 
     * `--provider` - required. The `Pea.API.Provider` module the request goes
-      through, or that a decode is read as. A bare name (`llama_cpp`, or `acme`
+      through, or that a decode is read as. A bare name (`local_messages`, or `acme`
       for a `Pea.API.Acme` on the code path) is camelized under `Pea.API`. A
       dotted name is taken as the module itself.
     * `--model` - the model id the service uses. Required for a capture.

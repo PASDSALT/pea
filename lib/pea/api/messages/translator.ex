@@ -2,7 +2,7 @@ defmodule Pea.API.Messages.Translator do
   @moduledoc """
   Implements the `Pea.API.Translator` behaviour for Messages providers.
 
-      translator = Pea.API.Messages.Translator.new(model, errors: Pea.API.LlamaCpp.Errors)
+      translator = Pea.API.Messages.Translator.new(model, errors: Pea.API.LocalMessages.Errors)
       {:ok, events, translator} = Pea.API.Messages.Translator.translate(translator, sse_events)
       {:message_end, stop_reason, message} = Pea.API.Messages.Translator.finish(translator, nil)
   """
@@ -99,9 +99,9 @@ defmodule Pea.API.Messages.Translator do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> alias Pea.API.Messages.Translator
-      iex> translator = Translator.new(model, errors: Pea.API.LlamaCpp.Errors)
+      iex> translator = Translator.new(model, errors: Pea.API.LocalMessages.Errors)
       iex> Translator.message(translator).stop_reason
       :pending
   """
@@ -159,9 +159,9 @@ defmodule Pea.API.Messages.Translator do
   Builds the final event.
 
       iex> alias Pea.API.Messages.Translator
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> {:error, :error, _partial, error} =
-      ...>   model |> Translator.new(errors: Pea.API.LlamaCpp.Errors) |> Translator.finish()
+      ...>   model |> Translator.new(errors: Pea.API.LocalMessages.Errors) |> Translator.finish()
       iex> error.type
       :protocol
   """

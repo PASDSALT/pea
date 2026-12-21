@@ -6,12 +6,21 @@ then inspect the session log it recorded in `Pea.Storage`.
 
 ## Prerequisites
 
-We need Elixir 1.20 or later and a local `llama-server` serving `qwen3-8b` on
-port `8080`. Start `llama-server` in one terminal:
+Use Elixir 1.20 or later. On a supported Apple silicon Mac, follow the [Splash quickstart](https://github.com/incoai/splash#quick-start)
+to install Splash and start a model in one terminal.
 
 ```sh
-llama-server --models-dir ~/models --jinja --port 8080
+brew install incoai/tap/splash
+splash serve --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
 ```
+
+Wait for `Ready` and leave the server running. The first run downloads the model.
+`Pea.API.LocalMessages` connects to `http://127.0.0.1:8000` by default.
+If you choose a different model, use its exact ID in `Pea.Model.new/3` below.
+
+You can also use llama.cpp or another server with streaming Anthropic Messages
+and tool calls. For llama.cpp on port 8080, use the model ID it serves and pass
+`base_url: "http://127.0.0.1:8080"` to `Pea.Model.new/3`.
 
 In a second terminal, fetch dependencies in the `pea` checkout and start `iex`:
 
@@ -23,11 +32,11 @@ iex -S mix
 ## 1. Make a first model call
 
 Before starting a session, we build a `Pea.Model` struct for the built-in
-`Pea.API.LlamaCpp` provider and send a single synchronous request with
-`Pea.API.collect/3` to verify that `llama-server` is reachable:
+`Pea.API.LocalMessages` provider and send a single synchronous request with
+`Pea.API.collect/3` to verify that Splash is reachable:
 
 ```elixir
-model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+model = Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
 
 context =
   Pea.API.Context.new(

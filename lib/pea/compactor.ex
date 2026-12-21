@@ -40,7 +40,7 @@ defmodule Pea.Compactor do
   {:ok, session} =
     Pea.start_session(
       compactor: {MyCompactor, context_window: 200_000},
-      model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      model: Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
     )
   ```
 
@@ -147,7 +147,7 @@ defmodule Pea.Compactor do
   ## Examples
 
       iex> context = Pea.Session.context([], session_id: "s1")
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Compactor.should_compact?({Pea.Compactor.Summary, context_window: 4096}, context, model)
       false
   """
@@ -165,7 +165,7 @@ defmodule Pea.Compactor do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       iex> Pea.Compactor.compact(Pea.Compactor.Summary, [], model)
       :noop
   """

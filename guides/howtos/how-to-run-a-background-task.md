@@ -15,7 +15,7 @@ Pass `Pea.Tool.Bash`, `Pea.Tool.ManageTask`, and `Pea.Tool.ListTasks` in
   Pea.start_session(
     tools: [Pea.Tool.Bash, Pea.Tool.ManageTask, Pea.Tool.ListTasks],
     root: File.cwd!(),
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 :ok = Pea.send(session, "Start the dev server in the background, then tell me the port.")

@@ -21,7 +21,7 @@ defmodule Pea.API.Credentials do
       config :pea, Pea.API.Acme,
         credentials: %Pea.API.Acme.Credentials{token: System.fetch_env!("ACME_API_KEY")}
 
-  `Pea.API.LlamaCpp.Credentials` is the shipped example.
+  `Pea.API.LocalMessages.Credentials` is the shipped example.
   See [How to set up credentials](how-to-set-up-credentials.md).
   """
 
@@ -43,12 +43,12 @@ defmodule Pea.API.Credentials do
 
   ## Examples
 
-      iex> Pea.API.Credentials.resolve(Pea.API.LlamaCpp, false)
+      iex> Pea.API.Credentials.resolve(Pea.API.LocalMessages, false)
       {:ok, nil}
 
-      iex> {:error, error} = Pea.API.Credentials.resolve(Pea.API.LlamaCpp, true)
+      iex> {:error, error} = Pea.API.Credentials.resolve(Pea.API.LocalMessages, true)
       iex> {error.type, error.detail}
-      {:missing_credentials, %{provider: Pea.API.LlamaCpp}}
+      {:missing_credentials, %{provider: Pea.API.LocalMessages}}
   """
   @spec resolve(module(), boolean()) :: {:ok, term()} | {:error, Error.t()}
   def resolve(provider, required?) when is_atom(provider) and is_boolean(required?) do
@@ -63,9 +63,9 @@ defmodule Pea.API.Credentials do
 
   ## Examples
 
-      iex> error = Pea.API.Credentials.missing_error(Pea.API.LlamaCpp)
+      iex> error = Pea.API.Credentials.missing_error(Pea.API.LocalMessages)
       iex> {error.type, error.detail}
-      {:missing_credentials, %{provider: Pea.API.LlamaCpp}}
+      {:missing_credentials, %{provider: Pea.API.LocalMessages}}
   """
   @spec missing_error(module()) :: Error.t()
   def missing_error(provider) when is_atom(provider) do
@@ -83,10 +83,10 @@ defmodule Pea.API.Credentials do
 
   ## Examples
 
-      iex> Pea.API.Credentials.bearer(%Pea.API.LlamaCpp.Credentials{token: "k1"})
+      iex> Pea.API.Credentials.bearer(%Pea.API.LocalMessages.Credentials{token: "k1"})
       [{"authorization", "Bearer k1"}]
 
-      iex> Pea.API.Credentials.bearer(%Pea.API.LlamaCpp.Credentials{token: nil})
+      iex> Pea.API.Credentials.bearer(%Pea.API.LocalMessages.Credentials{token: nil})
       []
 
       iex> Pea.API.Credentials.bearer(nil)

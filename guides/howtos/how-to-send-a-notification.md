@@ -10,7 +10,7 @@ Call `Pea.notify/3` with the session, the message text, and `:source` to tag
 where the message came from:
 
 ```elixir
-{:ok, session} = Pea.start_session(model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b"))
+{:ok, session} = Pea.start_session(model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"))
 
 :ok = Pea.notify(session, "The build finished: 3 tests failed.", source: "ci")
 ```

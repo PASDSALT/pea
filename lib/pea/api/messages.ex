@@ -149,12 +149,12 @@ defmodule Pea.API.Messages do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3")
-      iex> Pea.API.Messages.url(model, "http://127.0.0.1:8080/")
-      "http://127.0.0.1:8080/v1/messages"
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3")
+      iex> Pea.API.Messages.url(model, "http://127.0.0.1:8000/")
+      "http://127.0.0.1:8000/v1/messages"
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3", base_url: "http://127.0.0.1:8081")
-      iex> Pea.API.Messages.url(model, "http://127.0.0.1:8080")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3", base_url: "http://127.0.0.1:8081")
+      iex> Pea.API.Messages.url(model, "http://127.0.0.1:8000")
       "http://127.0.0.1:8081/v1/messages"
   """
   @spec url(Model.t(), String.t()) :: String.t()
@@ -168,10 +168,10 @@ defmodule Pea.API.Messages do
 
   ## Examples
 
-      iex> model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3")
+      iex> model = Pea.Model.new(Pea.API.LocalMessages, "qwen3")
       iex> context = Pea.API.Context.new(messages: [Pea.Message.user("hi")])
       iex> request = Pea.API.Messages.request(context, model,
-      ...>   "http://127.0.0.1:8080/v1/messages", [{"authorization", "Bearer k1"}])
+      ...>   "http://127.0.0.1:8000/v1/messages", [{"authorization", "Bearer k1"}])
       iex> request.headers
       [
         {"content-type", "application/json"},
@@ -208,23 +208,23 @@ defmodule Pea.API.Messages do
 
       iex> body = ~s({"error":{"type":"not_found_error","message":"model not found"}})
       iex> error = Pea.API.Messages.http_error(404, body,
-      ...>   errors: Pea.API.LlamaCpp.Errors, service: "llama-server")
+      ...>   errors: Pea.API.LocalMessages.Errors, service: "local_messages")
       iex> {error.type, error.status, error.provider_code, error.message}
       {:http, 404, "not_found_error", "model not found"}
 
       iex> body = ~s({"error":{"type":"exceed_context_size_error","message":"too long"}})
       iex> error = Pea.API.Messages.http_error(400, body,
-      ...>   errors: Pea.API.LlamaCpp.Errors, service: "llama-server")
+      ...>   errors: Pea.API.LocalMessages.Errors, service: "local_messages")
       iex> {error.type, error.provider_code}
       {:context_overflow, "exceed_context_size_error"}
 
       iex> error = Pea.API.Messages.http_error(503, "<html>",
-      ...>   errors: Pea.API.LlamaCpp.Errors, service: "llama-server")
+      ...>   errors: Pea.API.LocalMessages.Errors, service: "local_messages")
       iex> {error.type, error.provider_code, error.message}
-      {:overloaded, nil, "llama-server returned HTTP 503"}
+      {:overloaded, nil, "local_messages returned HTTP 503"}
 
       iex> error = Pea.API.Messages.http_error(429, "",
-      ...>   errors: Pea.API.LlamaCpp.Errors, service: "llama-server",
+      ...>   errors: Pea.API.LocalMessages.Errors, service: "local_messages",
       ...>   headers: [{"retry-after", "7"}])
       iex> error.detail
       %{body_bytes: 0, retry_after_ms: 7000}

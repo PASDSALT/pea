@@ -6,8 +6,8 @@ defmodule Mix.Pea do
   # module — a `t:Pea.Model.t/0` carries the module — so the bridge lives here, with
   # the tasks, rather than in `Pea.API.Provider`.
   #
-  # Two spellings are accepted. A bare name (`llama_cpp`, `anthropic`) is camelized
-  # under `Pea.API`, which reaches `Pea.API.LlamaCpp` and any `Pea.API.*` provider
+  # Two spellings are accepted. A bare name (`local_messages`, `anthropic`) is camelized
+  # under `Pea.API`, which reaches `Pea.API.LocalMessages` and any `Pea.API.*` provider
   # a package on the code path adds, without a table to keep in step with them. A
   # dotted name (`My.Provider`) is taken as the module itself, which is how a
   # provider outside that namespace is named.
@@ -19,7 +19,7 @@ defmodule Mix.Pea do
   @spec provider!(String.t() | nil) :: module()
   def provider!(nil) do
     Mix.raise(
-      "--provider is required: a module implementing Pea.API.Provider, as `llama_cpp` " <>
+      "--provider is required: a module implementing Pea.API.Provider, as `local_messages` " <>
         "for one under Pea.API or `My.Provider` for one of your own"
     )
   end
@@ -28,15 +28,15 @@ defmodule Mix.Pea do
     module = resolve(name)
 
     # Checked against the names on the code path, spelled exactly, rather than asked
-    # of the loader: on a case-insensitive filesystem the loader finds `LlamaCpp.beam`
-    # for `Llamacpp`, logs the mismatch, and a typo reads as a corrupt build.
+    # of the loader: on a case-insensitive filesystem the loader finds `LocalMessages.beam`
+    # for `Localmessages`, logs the mismatch, and a typo reads as a corrupt build.
     if available?(module) do
       Code.ensure_loaded!(module)
       implements!(module, name)
     else
       Mix.raise(
         "--provider #{name}: no module #{inspect(module)} in this build. A provider under " <>
-          "Pea.API is named bare (llama_cpp, or acme for Pea.API.Acme once its package " <>
+          "Pea.API is named bare (local_messages, or acme for Pea.API.Acme once its package " <>
           "is a dependency); one of your own by its full module name."
       )
     end

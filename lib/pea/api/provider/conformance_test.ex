@@ -530,10 +530,10 @@ defmodule Pea.API.Provider.ConformanceTest do
 
   ## Examples
 
-      iex> Pea.API.Provider.ConformanceTest.conformance_model(Pea.API.LlamaCpp).provider
-      Pea.API.LlamaCpp
+      iex> Pea.API.Provider.ConformanceTest.conformance_model(Pea.API.LocalMessages).provider
+      Pea.API.LocalMessages
 
-      iex> Pea.API.Provider.ConformanceTest.conformance_model(Pea.API.LlamaCpp).opts
+      iex> Pea.API.Provider.ConformanceTest.conformance_model(Pea.API.LocalMessages).opts
       []
   """
   @spec conformance_model(module(), keyword()) :: Pea.Model.t()

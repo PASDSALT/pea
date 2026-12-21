@@ -38,7 +38,7 @@ defmodule Pea.API.Provider do
   One HTTP request, ready to send.
 
       %{
-        url: "http://127.0.0.1:8080/v1/messages",
+        url: "http://127.0.0.1:8000/v1/messages",
         headers: [{"content-type", "application/json"}, {"accept", "text/event-stream"}],
         body: ~s({"model":"qwen3-8b","stream":true,...})
       }
@@ -58,12 +58,12 @@ defmodule Pea.API.Provider do
   @doc """
   Builds the request for one generation.
 
-      credentials = %Pea.API.LlamaCpp.Credentials{token: nil}
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+      credentials = %Pea.API.LocalMessages.Credentials{token: nil}
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b")
       context = Pea.API.Context.new(messages: [Pea.Message.user("hi")])
 
-      %{url: "http://127.0.0.1:8080/v1/messages", headers: _headers, body: _body} =
-        Pea.API.LlamaCpp.request(context, model, credentials)
+      %{url: "http://127.0.0.1:8000/v1/messages", headers: _headers, body: _body} =
+        Pea.API.LocalMessages.request(context, model, credentials)
   """
   @callback request(Context.t(), Model.t(), credentials()) :: request()
 

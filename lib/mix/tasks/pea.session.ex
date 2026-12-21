@@ -14,10 +14,10 @@ defmodule Mix.Tasks.Pea.Session do
   provider's own tool-call ids, thinking signatures, and usage. This task answers
   every tool call itself with a fixed sentence. Tool-call ids are real, so a test reading the fixture compares positions and names, not ids.
 
-  A local `llama-server` needs no credentials:
+  With Splash running locally and authentication disabled:
 
-      mix pea.session --provider llama_cpp --model qwen3-1.7b
-      mix pea.session --provider llama_cpp --model qwen3-1.7b --thinking
+      mix pea.session --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M
+      mix pea.session --provider local_messages --model unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M --thinking
 
   A provider from a package works once that package is a dependency of the project
   running the task. Its credentials come from the project's runtime config,
@@ -29,7 +29,7 @@ defmodule Mix.Tasks.Pea.Session do
   ## Options
 
     * `--provider` - required. A bare name for a provider under `Pea.API`
-      (`llama_cpp`, or `acme` for a `Pea.API.Acme` on the code path), or the
+      (`local_messages`, or `acme` for a `Pea.API.Acme` on the code path), or the
       full module name of your own.
     * `--model` - required. The model id the service uses.
     * `--prompt` - the user message that starts the turn. Defaults to asking for two

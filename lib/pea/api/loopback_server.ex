@@ -10,7 +10,7 @@ defmodule Pea.API.LoopbackServer do
       {:ok, server} =
         Pea.API.LoopbackServer.start(script: Pea.API.LoopbackServer.sse(capture, chunk_size: 7))
 
-      model = Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b", base_url: server.base_url)
+      model = Pea.Model.new(Pea.API.LocalMessages, "qwen3-8b", base_url: server.base_url)
       {:ok, message} = Pea.API.collect(context, model)
 
       assert_receive {:loopback_request, %{method: "POST", path: "/v1/messages"}}

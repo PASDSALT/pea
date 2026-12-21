@@ -127,7 +127,7 @@ storage = {MyApp.Storage.Agent, MyApp.Storage.Agent.new()}
   Pea.start_session(
     storage: storage,
     session_id: "s1",
-    model: Pea.Model.new(Pea.API.LlamaCpp, "qwen3-8b")
+    model: Pea.Model.new(Pea.API.LocalMessages, "unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M")
   )
 
 {:ok, entries} = Pea.Storage.read_session(storage, "s1")
